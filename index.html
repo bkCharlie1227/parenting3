@@ -511,28 +511,47 @@
   const CROSSINGS_X = [CROSS_WEST_X, CROSS_CENTER_X, CROSS_EAST_X];
 
   /* =========================================================================
-     2. ASSET PRELOADER (Uses your existing 8 PNGs from ./assets/)
+     2. ASSET PRELOADER (Buildings, Vehicles & 9-Frame GBA Chloe Walk Cycle)
+        Left movement automatically mirrors the Right-facing side frames.
      ========================================================================= */
   const ASSET_MANIFEST = {
-    tong_lau:    './assets/tong_lau.png',
-    cafe:        './assets/cafe.png',
-    store_24h:   './assets/store_24h.png',
-    mtr_exit:    './assets/mtr_exit.png',
-    taxi:        './assets/taxi.png',
-    minibus:     './assets/minibus.png',
-    chloe:       './assets/chloe.png',
-    park_banyan: './assets/park_banyan.png'
+    tong_lau:     './assets/tong_lau.png',
+    cafe:         './assets/cafe.png',
+    store_24h:    './assets/store_24h.png',
+    mtr_exit:     './assets/mtr_exit.png',
+    taxi:         './assets/taxi.png',
+    minibus:      './assets/minibus.png',
+    park_banyan:  './assets/park_banyan.png',
+
+    // Chloe 9-Frame GBA Walk Cycle (Down, Up, Side — 3 poses each)
+    chloe:        './assets/chloe.png',        // Down Stand + Portrait
+    chloe_down_1: './assets/chloe_down_1.png', // Down Step 1
+    chloe_down_2: './assets/chloe_down_2.png', // Down Step 2
+    chloe_up_0:   './assets/chloe_up_0.png',   // Up Stand
+    chloe_up_1:   './assets/chloe_up_1.png',   // Up Step 1
+    chloe_up_2:   './assets/chloe_up_2.png',   // Up Step 2
+    chloe_side_0: './assets/chloe_side_0.png', // Side Stand (Right; mirrored for Left)
+    chloe_side_1: './assets/chloe_side_1.png', // Side Step 1
+    chloe_side_2: './assets/chloe_side_2.png'  // Side Step 2
   };
 
   const DEFAULT_TRIM_BOXES = {
-    tong_lau:    { x: 0.14, y: 0.04, w: 0.72, h: 0.90 },
-    cafe:        { x: 0.13, y: 0.04, w: 0.74, h: 0.91 },
-    store_24h:   { x: 0.07, y: 0.07, w: 0.86, h: 0.89 },
-    mtr_exit:    { x: 0.09, y: 0.15, w: 0.82, h: 0.72 },
-    taxi:        { x: 0.07, y: 0.19, w: 0.86, h: 0.63 },
-    minibus:     { x: 0.10, y: 0.19, w: 0.80, h: 0.65 },
-    chloe:       { x: 0.20, y: 0.08, w: 0.60, h: 0.87 },
-    park_banyan: { x: 0.06, y: 0.05, w: 0.88, h: 0.90 }
+    tong_lau:     { x: 0.14, y: 0.04, w: 0.72, h: 0.90 },
+    cafe:         { x: 0.13, y: 0.04, w: 0.74, h: 0.91 },
+    store_24h:    { x: 0.07, y: 0.07, w: 0.86, h: 0.89 },
+    mtr_exit:     { x: 0.09, y: 0.15, w: 0.82, h: 0.72 },
+    taxi:         { x: 0.07, y: 0.19, w: 0.86, h: 0.63 },
+    minibus:      { x: 0.10, y: 0.19, w: 0.80, h: 0.65 },
+    park_banyan:  { x: 0.06, y: 0.05, w: 0.88, h: 0.90 },
+    chloe:        { x: 0.20, y: 0.08, w: 0.60, h: 0.87 },
+    chloe_down_1: { x: 0.20, y: 0.08, w: 0.60, h: 0.87 },
+    chloe_down_2: { x: 0.20, y: 0.08, w: 0.60, h: 0.87 },
+    chloe_up_0:   { x: 0.21, y: 0.08, w: 0.58, h: 0.87 },
+    chloe_up_1:   { x: 0.21, y: 0.08, w: 0.58, h: 0.87 },
+    chloe_up_2:   { x: 0.21, y: 0.08, w: 0.58, h: 0.87 },
+    chloe_side_0: { x: 0.22, y: 0.08, w: 0.56, h: 0.87 },
+    chloe_side_1: { x: 0.20, y: 0.08, w: 0.60, h: 0.87 },
+    chloe_side_2: { x: 0.20, y: 0.08, w: 0.60, h: 0.87 }
   };
 
   const ASSETS = {};
@@ -574,12 +593,27 @@
   function preloadAssets(onProgress) {
     const entries = Object.entries(ASSET_MANIFEST);
     let done = 0;
+    let okCount = 0;
     return Promise.all(entries.map(([key, src]) => new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => { ASSETS[key] = img; ASSET_BOUNDS[key] = computeTrimBox(img, key); done++; onProgress(done, entries.length, key, true); resolve(); };
-      img.onerror = () => { ASSETS[key] = null; ASSET_BOUNDS[key] = null; done++; onProgress(done, entries.length, key, false); resolve(); };
+      img.onload = () => {
+        ASSETS[key] = img;
+        ASSET_BOUNDS[key] = computeTrimBox(img, key);
+        okCount++; done++;
+        onProgress(done, entries.length, key, true);
+        resolve();
+      };
+      img.onerror = () => {
+        ASSETS[key] = null;
+        ASSET_BOUNDS[key] = null;
+        done++;
+        onProgress(done, entries.length, key, false);
+        resolve();
+      };
       img.src = src;
-    })));
+    }))).then(() => {
+      console.info(`[Homebound HK] Preloaded ${okCount}/${entries.length} PNG assets from ./assets/.`);
+    });
   }
 
   /* =========================================================================
@@ -616,7 +650,7 @@
   };
 
   /* =========================================================================
-     4. TOWN LANDMARKS, WAYPOINTS & COLLIDERS (North, South, East, West)
+     4. TOWN LANDMARKS & WAYPOINTS (Compatible with map_editor.html)
      ========================================================================= */
   const BUILDINGS = [
     // --- NORTH ROW (Residential NW + School & Tutor NE) ---
@@ -858,17 +892,91 @@
   ];
 
   /* =========================================================================
-     6. ENTITIES (Chloe, Camera, Vehicles w/ Grounded Wheels, Neighbors)
+     6. ENTITIES (4-Direction Chloe, Dust Puffs, Camera, Grounded Vehicles)
      ========================================================================= */
+  const STEP_DIST_PX = 28; // Advance 1 walk-cycle beat per 28px moved (zero ice-skating)
+
   const chloe = {
     x: WAYPOINTS.home.x,
     y: WAYPOINTS.home.y,
-    facing: 1,
+    vx: 0,
+    vy: 0,
+    dir: 'down',       // 'down' | 'up' | 'right' | 'left'
     walking: false,
-    walkPhase: 0,
+    stepDist: 0,
+    stepCycle: 0,      // 0: Stand, 1: Step 1, 2: Stand, 3: Step 2
     visible: true,
-    clickTarget: null
+    clickTarget: null,
+    storyQueue: null,  // { stops, index, runId, resolve }
+    dustPuffs: []      // Tiny fading GBA step dust particles
   };
+
+  function spawnStepDust(x, y, dir) {
+    const ox = dir === 'right' ? -8 : dir === 'left' ? 8 : (Math.random() - 0.5) * 10;
+    const oy = dir === 'down' ? -4 : dir === 'up' ? 4 : 0;
+    chloe.dustPuffs.push({
+      x: x + ox,
+      y: y + oy,
+      r: 3.2 + Math.random() * 1.8,
+      life: 0.34,
+      maxLife: 0.34
+    });
+    if (chloe.dustPuffs.length > 16) chloe.dustPuffs.shift();
+  }
+
+  function updateChloeDirection(dx, dy) {
+    const ax = Math.abs(dx), ay = Math.abs(dy);
+    if (ax < 0.01 && ay < 0.01) return;
+    // Slight hysteresis keeps diagonal walking from flickering between axes
+    const bias = (chloe.dir === 'left' || chloe.dir === 'right') ? 1.12 : 0.88;
+    if (ax * bias >= ay) chloe.dir = dx >= 0 ? 'right' : 'left';
+    else chloe.dir = dy >= 0 ? 'down' : 'up';
+  }
+
+  function advanceChloeWalkCycle(distMoved) {
+    if (distMoved <= 0.05) {
+      chloe.walking = false;
+      chloe.stepDist = 0;
+      chloe.stepCycle = 0;
+      return;
+    }
+    chloe.walking = true;
+    chloe.stepDist += distMoved;
+    while (chloe.stepDist >= STEP_DIST_PX) {
+      chloe.stepDist -= STEP_DIST_PX;
+      chloe.stepCycle = (chloe.stepCycle + 1) % 4;
+      if (chloe.stepCycle === 1 || chloe.stepCycle === 3) {
+        spawnStepDust(chloe.x, chloe.y, chloe.dir);
+      }
+    }
+  }
+
+  // Maps Chloe's direction & 4-beat stepCycle -> { key, flipX, pose } with graceful fallbacks
+  function resolveChloeSpriteFrame() {
+    const poseMap = [0, 1, 0, 2]; // GBA cycle: Stand -> Step 1 -> Stand -> Step 2
+    const pose = chloe.walking ? poseMap[chloe.stepCycle] : 0;
+    const flipX = chloe.dir === 'left';
+
+    let candidates;
+    if (chloe.dir === 'up') {
+      if (pose === 1) candidates = ['chloe_up_1', 'chloe_up_0', 'chloe'];
+      else if (pose === 2) candidates = ['chloe_up_2', 'chloe_up_1', 'chloe_up_0', 'chloe'];
+      else candidates = ['chloe_up_0', 'chloe_up_1', 'chloe'];
+    } else if (chloe.dir === 'right' || chloe.dir === 'left') {
+      if (pose === 1) candidates = ['chloe_side_1', 'chloe_side_0', 'chloe'];
+      else if (pose === 2) candidates = ['chloe_side_2', 'chloe_side_1', 'chloe_side_0', 'chloe'];
+      else candidates = ['chloe_side_0', 'chloe_side_1', 'chloe'];
+    } else {
+      if (pose === 1) candidates = ['chloe_down_1', 'chloe'];
+      else if (pose === 2) candidates = ['chloe_down_2', 'chloe_down_1', 'chloe'];
+      else candidates = ['chloe'];
+    }
+
+    for (const k of candidates) {
+      if (ASSETS[k]) return { key: k, flipX, pose };
+    }
+    return { key: null, flipX, pose };
+  }
 
   const cam = {
     x: clamp(chloe.x - VIEW_W / 2, 0, WORLD_W - VIEW_W),
@@ -929,9 +1037,7 @@
     return { w: drawW, h: drawH };
   }
 
-  // GBA-Style Ground Tiles, 4-Direction Paths, Hedges, Koi Pond & Basketball Court
   function drawTownGround(t) {
-    // 1. Lush GBA checkered grass tiles (only draw tiles visible inside camera!)
     const TILE = 64;
     const startCol = Math.max(0, Math.floor(cam.x / TILE));
     const endCol = Math.min(Math.ceil(WORLD_W / TILE), Math.ceil((cam.x + VIEW_W) / TILE));
@@ -942,7 +1048,6 @@
       for (let c = startCol; c < endCol; c++) {
         ctx.fillStyle = (r + c) % 2 === 0 ? '#a2d488' : '#9acc80';
         ctx.fillRect(c * TILE, r * TILE, TILE + 1, TILE + 1);
-        // Subtle GBA grass blades & wildflowers
         const seed = (r * 73 + c * 37) % 19;
         if (seed === 2) {
           ctx.fillStyle = '#7fb568';
@@ -957,41 +1062,32 @@
       }
     }
 
-    // 2. Cozy Bordered Cobble Footpaths (4-Direction Loopable GBA Grid!)
     const drawPathRect = (x, y, w, h) => {
       ctx.fillStyle = '#cbb996';
-      roundRect(ctx, x - 4, y - 4, w + 8, h + 8, 12);
-      ctx.fill();
+      roundRect(ctx, x - 4, y - 4, w + 8, h + 8, 12); ctx.fill();
       ctx.fillStyle = '#ece1c8';
-      roundRect(ctx, x, y, w, h, 9);
-      ctx.fill();
+      roundRect(ctx, x, y, w, h, 9); ctx.fill();
     };
 
-    // Horizontal paths: North Lane & South Park Loop
     drawPathRect(CROSS_WEST_X - 36, NORTH_LANE_Y - 34, CROSS_EAST_X - CROSS_WEST_X + 72, 68);
     drawPathRect(CROSS_WEST_X - 36, SOUTH_PARK_Y - 34, CROSS_EAST_X - CROSS_WEST_X + 72, 68);
-
-    // Vertical paths: West Alley, Wide Central Town Plaza, East School-to-Court Lane
     drawPathRect(CROSS_WEST_X - 36, NORTH_LANE_Y - 34, 72, SOUTH_PARK_Y - NORTH_LANE_Y + 68);
     drawPathRect(CROSS_CENTER_X - 54, NORTH_LANE_Y - 34, 108, SOUTH_PARK_Y - NORTH_LANE_Y + 68);
     drawPathRect(CROSS_EAST_X - 36, NORTH_LANE_Y - 34, 72, SOUTH_PARK_Y - NORTH_LANE_Y + 68);
 
-    // Main Avenue Upper & Lower Sidewalks
     ctx.fillStyle = '#e7ddc7';
     ctx.fillRect(0, 672, WORLD_W, 68);
     ctx.fillRect(0, ROAD_BOT_Y, WORLD_W, 68);
-    ctx.fillStyle = '#edd16e'; // Classic HK yellow tactile paving
+    ctx.fillStyle = '#edd16e';
     ctx.fillRect(0, ROAD_TOP_Y - 12, WORLD_W, 7);
     ctx.fillRect(0, ROAD_BOT_Y + 5, WORLD_W, 7);
 
-    // 3. East-West Main Asphalt Road
     ctx.fillStyle = '#6f737d';
     ctx.fillRect(0, ROAD_TOP_Y, WORLD_W, ROAD_BOT_Y - ROAD_TOP_Y);
     ctx.fillStyle = '#c9bfaa';
     ctx.fillRect(0, ROAD_TOP_Y - 4, WORLD_W, 5);
     ctx.fillRect(0, ROAD_BOT_Y - 1, WORLD_W, 5);
 
-    // Center dashed lane divider
     ctx.strokeStyle = '#f7e9c4';
     ctx.lineWidth = 3;
     ctx.setLineDash([24, 18]);
@@ -1001,7 +1097,6 @@
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // 3 Zebra Crossings (West, Center, East)
     ctx.fillStyle = '#fff9ec';
     CROSSINGS_X.forEach(cx => {
       for (let y = ROAD_TOP_Y + 10; y < ROAD_BOT_Y - 12; y += 18) {
@@ -1010,7 +1105,7 @@
       }
     });
 
-    // 4. SW Rest Garden Koi Pond (Very Harvest Moon GBA!)
+    // SW Rest Garden Koi Pond
     ctx.save();
     ctx.fillStyle = '#cbb894';
     ctx.beginPath(); ctx.ellipse(930, 1110, 138, 78, 0, 0, Math.PI * 2); ctx.fill();
@@ -1018,7 +1113,6 @@
     ctx.beginPath(); ctx.ellipse(930, 1110, 124, 66, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = '#97d4e8';
     ctx.beginPath(); ctx.ellipse(918, 1102, 86, 40, 0, 0, Math.PI * 2); ctx.fill();
-    // Little swimming koi + lily pads
     const koiX = 930 + Math.cos(t * 0.9) * 52;
     const koiY = 1110 + Math.sin(t * 0.9) * 22;
     ctx.fillStyle = '#f08254';
@@ -1028,35 +1122,21 @@
     ctx.beginPath(); ctx.arc(992, 1086, 11, 0.5, Math.PI * 2.1); ctx.fill();
     ctx.restore();
 
-    // 5. SE Hong Kong Outdoor Basketball Court (街場)
+    // SE Hong Kong Outdoor Basketball Court (街場)
     ctx.save();
     const cx = 1600, cy = 990, cw = 520, ch = 265;
-    // Outer fence border & green tarmac
-    ctx.fillStyle = '#5a8f74';
-    roundRect(ctx, cx - 12, cy - 12, cw + 24, ch + 24, 14); ctx.fill();
-    ctx.fillStyle = '#6da689';
-    roundRect(ctx, cx, cy, cw, ch, 8); ctx.fill();
-    // Inner terracotta court
-    ctx.fillStyle = '#cf7d65';
-    roundRect(ctx, cx + 22, cy + 20, cw - 44, ch - 40, 6); ctx.fill();
-    // White court markings
-    ctx.strokeStyle = '#fff9ec';
-    ctx.lineWidth = 3;
+    ctx.fillStyle = '#5a8f74'; roundRect(ctx, cx - 12, cy - 12, cw + 24, ch + 24, 14); ctx.fill();
+    ctx.fillStyle = '#6da689'; roundRect(ctx, cx, cy, cw, ch, 8); ctx.fill();
+    ctx.fillStyle = '#cf7d65'; roundRect(ctx, cx + 22, cy + 20, cw - 44, ch - 40, 6); ctx.fill();
+    ctx.strokeStyle = '#fff9ec'; ctx.lineWidth = 3;
     ctx.strokeRect(cx + 22, cy + 20, cw - 44, ch - 40);
-    ctx.beginPath();
-    ctx.moveTo(cx + cw / 2, cy + 20);
-    ctx.lineTo(cx + cw / 2, cy + ch - 20);
-    ctx.stroke();
-    ctx.beginPath();
-    ctx.arc(cx + cw / 2, cy + ch / 2, 34, 0, Math.PI * 2);
-    ctx.stroke();
-    // Left & Right paint keys + hoops
+    ctx.beginPath(); ctx.moveTo(cx + cw / 2, cy + 20); ctx.lineTo(cx + cw / 2, cy + ch - 20); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + cw / 2, cy + ch / 2, 34, 0, Math.PI * 2); ctx.stroke();
     ctx.fillStyle = '#5a8f74';
     ctx.fillRect(cx + 22, cy + ch / 2 - 42, 76, 84);
     ctx.fillRect(cx + cw - 98, cy + ch / 2 - 42, 76, 84);
     ctx.strokeRect(cx + 22, cy + ch / 2 - 42, 76, 84);
     ctx.strokeRect(cx + cw - 98, cy + ch / 2 - 42, 76, 84);
-    // Hoops
     ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.moveTo(cx + 12, cy + ch / 2); ctx.lineTo(cx + 34, cy + ch / 2); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx + cw - 12, cy + ch / 2); ctx.lineTo(cx + cw - 34, cy + ch / 2); ctx.stroke();
@@ -1065,7 +1145,6 @@
     ctx.beginPath(); ctx.arc(cx + cw - 41, cy + ch / 2, 7, 0, Math.PI * 2); ctx.stroke();
     ctx.restore();
 
-    // 6. Central Crossroads GBA-Style HK Street Signpost
     drawSignpost(CROSS_CENTER_X + 78, MAIN_NORTH_WALK_Y - 12, '↑ School  ↓ Park/Court');
     drawSignpost(CROSS_CENTER_X - 90, NORTH_LANE_Y + 42, '← Home  → 聖和中學');
   }
@@ -1086,7 +1165,6 @@
     ctx.restore();
   }
 
-  /* ---- Built-in Storybook Buildings (New School, Tutor, Stationery, Snacks + Fallbacks) ---- */
   function drawCustomOrFallbackBuilding(b) {
     const w = b.maxW * 0.90;
     const h = b.maxH * 0.90;
@@ -1097,84 +1175,53 @@
     ctx.lineWidth = 3;
 
     if (b.key === 'school') {
-      // St. Harmony Secondary School (聖和中學) — Iconic HK Cream/Brick School
-      roundRect(ctx, x, y + 32, w, h - 32, 14);
-      ctx.fillStyle = '#f6ecd8'; ctx.fill(); ctx.stroke();
-      // Brick top trim & central clock gable
-      ctx.fillStyle = '#c86b5e';
-      roundRect(ctx, x - 6, y + 22, w + 12, 24, 8); ctx.fill(); ctx.stroke();
-      roundRect(ctx, b.x - 56, y, 112, 54, 12);
-      ctx.fillStyle = '#f6ecd8'; ctx.fill(); ctx.stroke();
-      // School clock
-      ctx.fillStyle = '#fff';
-      ctx.beginPath(); ctx.arc(b.x, y + 26, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      roundRect(ctx, x, y + 32, w, h - 32, 14); ctx.fillStyle = '#f6ecd8'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#c86b5e'; roundRect(ctx, x - 6, y + 22, w + 12, 24, 8); ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 56, y, 112, 54, 12); ctx.fillStyle = '#f6ecd8'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(b.x, y + 26, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
       ctx.beginPath(); ctx.moveTo(b.x, y + 26); ctx.lineTo(b.x, y + 16); ctx.moveTo(b.x, y + 26); ctx.lineTo(b.x + 8, y + 26); ctx.stroke();
-      // School name banner
-      roundRect(ctx, b.x - 98, y + 54, 196, 28, 7);
-      ctx.fillStyle = '#3d5a78'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff9ec';
-      ctx.font = 'bold 14px sans-serif';
-      ctx.textAlign = 'center';
+      roundRect(ctx, b.x - 98, y + 54, 196, 28, 7); ctx.fillStyle = '#3d5a78'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff9ec'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('聖和中學 ST. HARMONY', b.x, y + 73);
-      // Classroom windows (2 rows x 4)
       for (let r = 0; r < 2; r++) {
         for (let c = 0; c < 4; c++) {
           if (r === 1 && (c === 1 || c === 2)) continue;
-          const wx = x + 24 + c * 88;
-          const wy = y + 96 + r * 62;
-          roundRect(ctx, wx, wy, 64, 42, 6);
+          roundRect(ctx, x + 24 + c * 88, y + 96 + r * 62, 64, 42, 6);
           ctx.fillStyle = state.timeOfDay === 'evening' ? '#ffe39b' : '#b7dce8';
           ctx.fill(); ctx.stroke();
         }
       }
-      // Iron school entrance gate
-      roundRect(ctx, b.x - 52, b.baseY - 76, 104, 76, 8);
-      ctx.fillStyle = '#6f8599'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 52, b.baseY - 76, 104, 76, 8); ctx.fillStyle = '#6f8599'; ctx.fill(); ctx.stroke();
       for (let gx = b.x - 36; gx <= b.x + 36; gx += 18) {
         ctx.beginPath(); ctx.moveTo(gx, b.baseY - 74); ctx.lineTo(gx, b.baseY); ctx.stroke();
       }
     } else if (b.key === 'tutor') {
-      // Star Tutor Centre (星光補習社)
-      roundRect(ctx, x, y, w, h, 14);
-      ctx.fillStyle = '#e7eff7'; ctx.fill(); ctx.stroke();
-      roundRect(ctx, x + 12, y + 14, w - 24, 34, 8);
-      ctx.fillStyle = '#5377ad'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = '#e7eff7'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x + 12, y + 14, w - 24, 34, 8); ctx.fillStyle = '#5377ad'; ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#ffe58f'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('★ 星光補習社 TUTOR', b.x, y + 36);
       for (let c = 0; c < 2; c++) {
         roundRect(ctx, x + 20 + c * 92, y + 64, 74, 46, 6);
         ctx.fillStyle = '#d3e9f5'; ctx.fill(); ctx.stroke();
       }
-      roundRect(ctx, b.x - 32, b.baseY - 64, 64, 64, 6);
-      ctx.fillStyle = '#f2c15a'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 32, b.baseY - 64, 64, 64, 6); ctx.fillStyle = '#f2c15a'; ctx.fill(); ctx.stroke();
     } else if (b.key === 'stationery') {
-      // Stationery & Bookshop (文具店)
-      roundRect(ctx, x, y, w, h, 14);
-      ctx.fillStyle = '#fbf0d9'; ctx.fill(); ctx.stroke();
-      // Mint striped awning
+      roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = '#fbf0d9'; ctx.fill(); ctx.stroke();
       for (let i = 0; i < 6; i++) {
         ctx.fillStyle = i % 2 === 0 ? '#68b392' : '#fff9ec';
         ctx.fillRect(x + 6 + i * ((w - 12) / 6), y + 48, (w - 12) / 6, 22);
       }
-      roundRect(ctx, b.x - 66, y + 12, 132, 28, 8);
-      ctx.fillStyle = '#d98a4e'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 66, y + 12, 132, 28, 8); ctx.fillStyle = '#d98a4e'; ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff9ec'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('✏️ 陽光文具店', b.x, y + 31);
-      roundRect(ctx, x + 18, y + 80, w - 36, h - 84, 8);
-      ctx.fillStyle = '#fff7e0'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x + 18, y + 80, w - 36, h - 84, 8); ctx.fillStyle = '#fff7e0'; ctx.fill(); ctx.stroke();
     } else if (b.key === 'snacks') {
-      // HK Street Snack & Egg Waffle Stall (街頭小食)
-      roundRect(ctx, x, y + 16, w, h - 16, 14);
-      ctx.fillStyle = '#fae7cf'; ctx.fill(); ctx.stroke();
-      roundRect(ctx, b.x - 74, y + 4, 148, 30, 8);
-      ctx.fillStyle = '#e0674c'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x, y + 16, w, h - 16, 14); ctx.fillStyle = '#fae7cf'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 74, y + 4, 148, 30, 8); ctx.fillStyle = '#e0674c'; ctx.fill(); ctx.stroke();
       ctx.fillStyle = '#fff5cc'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
       ctx.fillText('🍢 魚蛋 • 雞蛋仔', b.x, y + 24);
-      roundRect(ctx, x + 18, y + 48, w - 36, 72, 8);
-      ctx.fillStyle = '#ffdfa6'; ctx.fill(); ctx.stroke();
-      // Serving counter
-      roundRect(ctx, x + 12, b.baseY - 42, w - 24, 42, 6);
-      ctx.fillStyle = '#d4824a'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x + 18, y + 48, w - 36, 72, 8); ctx.fillStyle = '#ffdfa6'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x + 12, b.baseY - 42, w - 24, 42, 6); ctx.fillStyle = '#d4824a'; ctx.fill(); ctx.stroke();
     } else if (b.key === 'tong_lau') {
       roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = '#d7eadf'; ctx.fill(); ctx.stroke();
       roundRect(ctx, b.x - 26, b.baseY - 60, 52, 60, 6); ctx.fillStyle = '#c97865'; ctx.fill(); ctx.stroke();
@@ -1198,17 +1245,13 @@
   }
 
   function drawBuilding(b) {
-    // Soft ground shadow
     ctx.fillStyle = 'rgba(74, 55, 40, 0.14)';
     ctx.beginPath();
     ctx.ellipse(b.x, b.baseY + 2, b.maxW * 0.44, 11, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (ASSETS[b.key]) {
-      drawAnchoredPNG(b.key, b.x, b.baseY, b.maxW, b.maxH);
-    } else {
-      drawCustomOrFallbackBuilding(b);
-    }
+    if (ASSETS[b.key]) drawAnchoredPNG(b.key, b.x, b.baseY, b.maxW, b.maxH);
+    else drawCustomOrFallbackBuilding(b);
   }
 
   /* ---- Grounded Vehicles with Speed-Synced Spinning Wheels ---- */
@@ -1319,29 +1362,71 @@
     ctx.restore();
   }
 
+  function drawDustPuffs() {
+    chloe.dustPuffs.forEach(p => {
+      const alpha = (p.life / p.maxLife) * 0.55;
+      ctx.fillStyle = `rgba(255, 249, 232, ${alpha.toFixed(2)})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * (1.35 - 0.35 * (p.life / p.maxLife)), 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  /* ---- 4-Direction GBA Chloe Renderer (9 Frames + Auto Left Mirror) ---- */
   function drawChloeSprite(t) {
     if (!chloe.visible) return;
-    const bob = chloe.walking ? Math.abs(Math.sin(chloe.walkPhase)) * -5 : Math.sin(t * 3) * 1.2;
-    const tilt = chloe.walking ? Math.sin(chloe.walkPhase) * 0.045 : 0;
+    const { key, flipX, pose } = resolveChloeSpriteFrame();
+    const isStep = pose !== 0;
 
-    ctx.fillStyle = 'rgba(74, 55, 40, 0.22)';
-    ctx.beginPath(); ctx.ellipse(chloe.x, chloe.y + 2, 18, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+    // Gentle GBA foot-lift on mid-stride frames, soft idle breathing when standing
+    const stepLift = isStep ? -2.5 : (chloe.walking ? 0 : Math.sin(t * 2.8) * 0.9);
+    const shadowScale = isStep ? 0.88 : 1.0;
 
-    if (ASSETS.chloe) {
-      ctx.save();
-      ctx.translate(chloe.x, chloe.y + bob);
-      ctx.rotate(tilt);
-      drawAnchoredPNG('chloe', 0, 1, 78, 98, chloe.facing < 0);
-      ctx.restore();
+    // Grounded contact shadow
+    ctx.fillStyle = 'rgba(74, 55, 40, 0.23)';
+    ctx.beginPath();
+    ctx.ellipse(chloe.x, chloe.y + 1, 18 * shadowScale, 5.5 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (key) {
+      // Uniform height (maxH: 96) keeps all 9 frames aligned cleanly at her loafers
+      drawAnchoredPNG(key, chloe.x, chloe.y + 1 + stepLift, 96, 96, flipX);
     } else {
+      // Direction-aware fallback chibi Chloe if PNGs aren't loaded yet
       ctx.save();
-      ctx.translate(chloe.x, chloe.y + bob);
-      ctx.rotate(tilt);
-      ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 2.6;
+      ctx.translate(chloe.x, chloe.y + stepLift);
+      if (flipX) ctx.scale(-1, 1);
+      ctx.strokeStyle = '#4a3728';
+      ctx.lineWidth = 2.5;
+      const footOff = pose === 1 ? 4 : pose === 2 ? -4 : 0;
+
+      // Animated loafers
+      ctx.fillStyle = '#8b5e3c';
+      roundRect(ctx, -10, -9 + Math.min(0, footOff), 8, 9, 4); ctx.fill(); ctx.stroke();
+      roundRect(ctx, 2, -9 + Math.min(0, -footOff), 8, 9, 4); ctx.fill(); ctx.stroke();
+
+      // Skirt & cardigan
       roundRect(ctx, -14, -40, 28, 30, 10); ctx.fillStyle = '#f6ecd6'; ctx.fill(); ctx.stroke();
+      if (chloe.dir === 'up') {
+        roundRect(ctx, -11, -37, 22, 22, 7); ctx.fillStyle = '#e5b34c'; ctx.fill(); ctx.stroke();
+      } else if (chloe.dir === 'right' || chloe.dir === 'left') {
+        roundRect(ctx, -19, -37, 11, 21, 5); ctx.fillStyle = '#e5b34c'; ctx.fill(); ctx.stroke();
+      }
+
+      // Head & bob hair
       ctx.fillStyle = '#fde2c8'; ctx.beginPath(); ctx.arc(0, -56, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#5e4538'; ctx.beginPath(); ctx.arc(0, -60, 20, Math.PI * 0.92, Math.PI * 2.08); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#4a3728'; ctx.beginPath(); ctx.arc(-6, -54, 2.3, 0, Math.PI * 2); ctx.arc(6, -54, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#5e4538';
+      if (chloe.dir === 'up') {
+        ctx.beginPath(); ctx.arc(0, -57, 20, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(0, -60, 20, Math.PI * 0.92, Math.PI * 2.08); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#4a3728';
+        if (chloe.dir === 'right' || chloe.dir === 'left') {
+          ctx.beginPath(); ctx.arc(8, -54, 2.3, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(-6, -54, 2.3, 0, Math.PI * 2); ctx.arc(6, -54, 2.3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
       ctx.restore();
     }
   }
@@ -1402,12 +1487,10 @@
     ctx.lineWidth = 3;
     ctx.stroke();
 
-    // Grass base
     roundRect(ctx, mx, my, mw, mh, 10);
     ctx.fillStyle = '#a4d48c';
     ctx.fill();
 
-    // Paths & Main Road
     ctx.fillStyle = '#ede2c9';
     ctx.fillRect(mx + CROSS_WEST_X * sx, my + (NORTH_LANE_Y - 26) * sy, (CROSS_EAST_X - CROSS_WEST_X) * sx, 6);
     ctx.fillRect(mx + CROSS_WEST_X * sx, my + (SOUTH_PARK_Y - 26) * sy, (CROSS_EAST_X - CROSS_WEST_X) * sx, 6);
@@ -1417,24 +1500,20 @@
     ctx.fillStyle = '#6f737d';
     ctx.fillRect(mx, my + ROAD_TOP_Y * sy, mw, (ROAD_BOT_Y - ROAD_TOP_Y) * sy);
 
-    // Basketball court & pond
     ctx.fillStyle = '#cf7d65';
     ctx.fillRect(mx + 1600 * sx, my + 990 * sy, 520 * sx, 265 * sy);
     ctx.fillStyle = '#7cc2db';
     ctx.beginPath(); ctx.ellipse(mx + 930 * sx, my + 1110 * sy, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Buildings
     BUILDINGS.forEach(b => {
       ctx.fillStyle = b.mapColor;
       ctx.fillRect(mx + (b.x - b.maxW * 0.4) * sx, my + (b.baseY - 120) * sy, Math.max(8, b.maxW * 0.8 * sx), 10);
     });
 
-    // Camera Viewport Box
     ctx.strokeStyle = 'rgba(74, 55, 40, 0.55)';
     ctx.lineWidth = 1.5;
     ctx.strokeRect(mx + cam.x * sx, my + cam.y * sy, VIEW_W * sx, VIEW_H * sy);
 
-    // Chloe Live Marker
     ctx.fillStyle = '#e85d4a';
     ctx.strokeStyle = '#fff';
     ctx.lineWidth = 2;
@@ -1443,7 +1522,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Compass Label
     ctx.fillStyle = '#4a3728';
     ctx.font = '900 9px sans-serif';
     ctx.textAlign = 'center';
@@ -1559,35 +1637,14 @@
 
   function walkChloePath(stopNames, runId) {
     return new Promise(resolve => {
-      let i = 0;
-      chloe.walking = true;
-      function step() {
-        if (state.mode !== 'story' || runId !== state.roamRunId) {
-          chloe.walking = false;
-          resolve(false);
-          return;
-        }
-        if (i >= stopNames.length) {
-          chloe.walking = false;
-          resolve(true);
-          return;
-        }
-        const target = WAYPOINTS[stopNames[i]];
-        const dx = target.x - chloe.x, dy = target.y - chloe.y;
-        const dist = Math.hypot(dx, dy);
-        const speed = 3.5 * state.speedMult;
-        if (Math.abs(dx) > 1) chloe.facing = dx > 0 ? 1 : -1;
-        if (dist <= speed + 1) { chloe.x = target.x; chloe.y = target.y; i++; }
-        else { chloe.x += (dx / dist) * speed; chloe.y += (dy / dist) * speed; chloe.walkPhase += 0.22 * state.speedMult; }
-        requestAnimationFrame(step);
-      }
-      requestAnimationFrame(step);
+      chloe.storyQueue = { stops: stopNames, index: 0, runId, resolve };
     });
   }
 
   function startDay(dayIdx) {
     state.mode = 'story';
     state.roamRunId++;
+    chloe.storyQueue = null;
     state.dayIndex = dayIdx;
     state.dayStartStats = { ...state.stats };
     state.phase = 'morning';
@@ -1596,6 +1653,9 @@
     chloe.visible = true;
     chloe.x = WAYPOINTS.home.x;
     chloe.y = WAYPOINTS.home.y;
+    chloe.vx = 0; chloe.vy = 0;
+    chloe.dir = 'down';
+    advanceChloeWalkCycle(0);
 
     const d = DAYS[dayIdx];
     el.hudDay.textContent = `DAY ${d.day}`;
@@ -1639,6 +1699,8 @@
       state.timeOfDay = stop.time;
       const ok = await walkChloePath(stop.to, runId);
       if (!ok) return;
+      // Face viewer slightly while sharing her inner thought
+      chloe.dir = 'down';
       state.chloeMood = stop.mood[state.morningStyle] || 'neutral';
       const thought = stop.thought[state.morningStyle];
       captured.push(thought);
@@ -1734,17 +1796,19 @@
     };
   }
 
-  /* ---- Toggle GBA Free-Walk Demo Mode ---- */
   function toggleFreeWalk() {
     if (state.mode === 'story') {
       state.mode = 'freewalk';
       state.roamRunId++;
+      if (chloe.storyQueue) { chloe.storyQueue.resolve(false); chloe.storyQueue = null; }
       state.timeOfDay = 'morning';
       state.activeThought = '';
       hideDialogue();
       el.modalBackdrop.classList.remove('active');
       chloe.visible = true;
       chloe.clickTarget = null;
+      chloe.vx = 0; chloe.vy = 0;
+      advanceChloeWalkCycle(0);
       el.hudDay.textContent = 'DEMO';
       el.hudPhase.textContent = 'GBA Free-Walk Explorer';
       el.hudSub.textContent = 'Use WASD / Arrows or Click Ground to explore N / S / E / W';
@@ -1759,7 +1823,7 @@
   }
 
   /* =========================================================================
-     9. INPUT & COLLISION (Simple GBA-Style 4-Direction Movement)
+     9. INPUT & COLLISION (Smooth GBA 4-Direction Movement)
      ========================================================================= */
   el.modeBtn.onclick = toggleFreeWalk;
   document.getElementById('muteBtn').onclick = (e) => { Sound.muted = !Sound.muted; e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊'; };
@@ -1775,13 +1839,11 @@
 
   function isBlocked(nx, ny) {
     if (nx < 50 || nx > WORLD_W - 50 || ny < 355 || ny > WORLD_H - 40) return true;
-    // Keep out of building footprints
     for (const b of BUILDINGS) {
       if (b.key === 'park_banyan') continue;
       const halfW = b.maxW * 0.42;
       if (nx > b.x - halfW && nx < b.x + halfW && ny > b.baseY - 120 && ny < b.baseY + 8) return true;
     }
-    // Keep out of koi pond water
     const dx = (nx - 930) / 130, dy = (ny - 1110) / 72;
     if (dx * dx + dy * dy < 1) return true;
     return false;
@@ -1800,7 +1862,6 @@
     const wx = sx + cam.x;
     const wy = sy + cam.y;
 
-    // 1. Check clickable neighbors
     for (const n of neighbors) {
       const hitR = n.isCat ? 48 : 36;
       const cy = n.isCat ? n.y : n.y - 26;
@@ -1812,14 +1873,13 @@
       }
     }
 
-    // 2. Click-to-walk in Free Walk Demo mode
     if (state.mode === 'freewalk') {
       chloe.clickTarget = { x: clamp(wx, 60, WORLD_W - 60), y: clamp(wy, 360, WORLD_H - 50) };
     }
   });
 
   /* =========================================================================
-     10. MAIN GAME LOOP (Smooth Camera Follow + Y-Sorting + Grounded Traffic)
+     10. MAIN GAME LOOP (Synced Walk Cycle + Camera Follow + Grounded Traffic)
      ========================================================================= */
   let lastTime = performance.now();
   function animate(now) {
@@ -1827,48 +1887,100 @@
     lastTime = now;
     const t = now / 1000;
 
-    // --- Free Walk 4-Direction Movement ---
-    if (state.mode === 'freewalk') {
-      let vx = 0, vy = 0;
-      if (keys['w'] || keys['arrowup']) vy -= 1;
-      if (keys['s'] || keys['arrowdown']) vy += 1;
-      if (keys['a'] || keys['arrowleft']) vx -= 1;
-      if (keys['d'] || keys['arrowright']) vx += 1;
+    // --- 1. Story Mode Waypoint Walking (dt-synced inside main loop) ---
+    if (state.mode === 'story' && chloe.storyQueue) {
+      const q = chloe.storyQueue;
+      if (q.runId !== state.roamRunId) {
+        chloe.storyQueue = null;
+        advanceChloeWalkCycle(0);
+        q.resolve(false);
+      } else if (q.index >= q.stops.length) {
+        chloe.storyQueue = null;
+        advanceChloeWalkCycle(0);
+        q.resolve(true);
+      } else {
+        const target = WAYPOINTS[q.stops[q.index]];
+        const dx = target.x - chloe.x;
+        const dy = target.y - chloe.y;
+        const dist = Math.hypot(dx, dy);
+        const step = 215 * state.speedMult * dt;
 
-      if (vx !== 0 || vy !== 0) {
+        updateChloeDirection(dx, dy);
+        if (dist <= step + 0.5) {
+          chloe.x = target.x;
+          chloe.y = target.y;
+          advanceChloeWalkCycle(dist);
+          q.index++;
+        } else {
+          chloe.x += (dx / dist) * step;
+          chloe.y += (dy / dist) * step;
+          advanceChloeWalkCycle(step);
+        }
+      }
+    }
+
+    // --- 2. Free Walk 4-Direction Movement with Soft Acceleration ---
+    if (state.mode === 'freewalk') {
+      let ix = 0, iy = 0;
+      if (keys['w'] || keys['arrowup']) iy -= 1;
+      if (keys['s'] || keys['arrowdown']) iy += 1;
+      if (keys['a'] || keys['arrowleft']) ix -= 1;
+      if (keys['d'] || keys['arrowright']) ix += 1;
+
+      if (ix !== 0 || iy !== 0) {
         chloe.clickTarget = null;
-        const len = Math.hypot(vx, vy);
-        vx /= len; vy /= len;
+        const len = Math.hypot(ix, iy);
+        ix /= len; iy /= len;
       } else if (chloe.clickTarget) {
         const dx = chloe.clickTarget.x - chloe.x;
         const dy = chloe.clickTarget.y - chloe.y;
         const dist = Math.hypot(dx, dy);
-        if (dist < 6) chloe.clickTarget = null;
-        else { vx = dx / dist; vy = dy / dist; }
+        if (dist < 8) chloe.clickTarget = null;
+        else { ix = dx / dist; iy = dy / dist; }
       }
 
-      if (vx !== 0 || vy !== 0) {
-        const move = 250 * dt;
-        const nx = chloe.x + vx * move;
-        const ny = chloe.y + vy * move;
-        if (!isBlocked(nx, chloe.y)) chloe.x = nx;
-        if (!isBlocked(chloe.x, ny)) chloe.y = ny;
-        if (Math.abs(vx) > 0.1) chloe.facing = vx > 0 ? 1 : -1;
-        chloe.walking = true;
-        chloe.walkPhase += 11 * dt;
-      } else {
-        chloe.walking = false;
+      const maxSpd = 240;
+      const targetVx = ix * maxSpd;
+      const targetVy = iy * maxSpd;
+      const accel = (ix !== 0 || iy !== 0) ? 16 : 20;
+      chloe.vx += (targetVx - chloe.vx) * Math.min(1, dt * accel);
+      chloe.vy += (targetVy - chloe.vy) * Math.min(1, dt * accel);
+
+      if (Math.hypot(chloe.vx, chloe.vy) < 4 && ix === 0 && iy === 0) {
+        chloe.vx = 0; chloe.vy = 0;
       }
+
+      const oldX = chloe.x, oldY = chloe.y;
+      const nx = chloe.x + chloe.vx * dt;
+      const ny = chloe.y + chloe.vy * dt;
+      if (!isBlocked(nx, chloe.y)) chloe.x = nx; else chloe.vx = 0;
+      if (!isBlocked(chloe.x, ny)) chloe.y = ny; else chloe.vy = 0;
+
+      const movedX = chloe.x - oldX;
+      const movedY = chloe.y - oldY;
+      const movedDist = Math.hypot(movedX, movedY);
+
+      if (ix !== 0 || iy !== 0) updateChloeDirection(ix, iy);
+      else if (movedDist > 0.2) updateChloeDirection(movedX, movedY);
+
+      advanceChloeWalkCycle(movedDist);
       el.hudPhase.textContent = getZoneLabel(chloe.x, chloe.y);
     }
 
-    // --- Smooth GBA Camera Follow ---
+    // Update dust puffs
+    for (let i = chloe.dustPuffs.length - 1; i >= 0; i--) {
+      chloe.dustPuffs[i].life -= dt;
+      chloe.dustPuffs[i].y -= 6 * dt;
+      if (chloe.dustPuffs[i].life <= 0) chloe.dustPuffs.splice(i, 1);
+    }
+
+    // --- 3. Smooth GBA Camera Follow ---
     const targetCamX = clamp(chloe.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
     const targetCamY = clamp(chloe.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
     cam.x += (targetCamX - cam.x) * Math.min(1, dt * 7);
     cam.y += (targetCamY - cam.y) * Math.min(1, dt * 7);
 
-    // --- Grounded Vehicles Yielding at All 3 Zebra Crossings ---
+    // --- 4. Grounded Vehicles Yielding at All 3 Zebra Crossings ---
     const chloeOnRoad = chloe.visible && chloe.y > ROAD_TOP_Y - 28 && chloe.y < ROAD_BOT_Y + 34;
     vehicles.forEach(v => {
       let yieldNow = false;
@@ -1899,14 +2011,14 @@
       if (state.neighborBubble.timer <= 0) state.neighborBubble = null;
     }
 
-    // --- Render World (Translated by Camera) ---
+    // --- 5. Render World ---
     ctx.clearRect(0, 0, VIEW_W, VIEW_H);
     ctx.save();
     ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
 
     drawTownGround(t);
+    drawDustPuffs();
 
-    // Depth-Sort Buildings, Vehicles, Neighbors & Chloe by Ground Y
     const drawables = [];
     BUILDINGS.forEach(b => drawables.push({ y: b.baseY, draw: () => drawBuilding(b) }));
     neighbors.forEach(n => drawables.push({ y: n.y, draw: () => drawNeighbor(n, t) }));
@@ -1918,7 +2030,6 @@
 
     ctx.restore();
 
-    // Time-of-day cozy tint
     if (state.timeOfDay === 'dusk') {
       ctx.fillStyle = 'rgba(242, 140, 88, 0.14)';
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
@@ -1927,7 +2038,6 @@
       ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
 
-    // Screen-Space Bubbles & Mineral-Town Mini-Map
     if (state.neighborBubble) {
       drawWorldBubble(state.neighborBubble.x, state.neighborBubble.y, state.neighborBubble.text, true);
     }
