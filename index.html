@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Homebound HK — Cozy 2D Parenting Story</title>
+<title>Homebound HK — Expanded GBA-Style 2D Demo</title>
 <style>
   :root {
     --cream: #fff9ec;
@@ -14,7 +14,6 @@
     --mint-dark: #4f9478;
     --coral: #e87a64;
     --gold: #f0b95b;
-    --sky: #7cb7d9;
     --lavender: #9c88c4;
     --shadow: 0 8px 24px rgba(74, 55, 40, 0.16);
   }
@@ -40,7 +39,7 @@
     aspect-ratio: 1200 / 700;
     border-radius: 26px;
     overflow: hidden;
-    background: #cfe8f2;
+    background: #9ad082;
     border: 6px solid var(--cream);
     box-shadow: 0 18px 48px rgba(74, 55, 40, 0.22);
   }
@@ -52,7 +51,7 @@
     cursor: pointer;
   }
 
-  /* Top HUD Bar */
+  /* Top HUD */
   .hud-top {
     position: absolute;
     top: 14px;
@@ -61,7 +60,7 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
+    gap: 10px;
     pointer-events: none;
     z-index: 10;
   }
@@ -71,31 +70,30 @@
     background: rgba(255, 249, 236, 0.94);
     border: 3px solid #e7d8b9;
     border-radius: 20px;
-    padding: 8px 16px;
+    padding: 8px 15px;
     box-shadow: var(--shadow);
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 11px;
   }
 
   .day-pill {
-    background: var(--mint);
+    background: var(--mint-dark);
     color: #fff;
     font-weight: 800;
-    font-size: 13px;
-    padding: 4px 11px;
+    font-size: 12.5px;
+    padding: 4px 10px;
     border-radius: 999px;
-    letter-spacing: 0.4px;
   }
 
   .phase-text {
     font-weight: 800;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--ink);
   }
 
   .phase-sub {
-    font-size: 12px;
+    font-size: 11.5px;
     color: var(--ink-soft);
     display: block;
   }
@@ -103,7 +101,7 @@
   .hud-right {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     pointer-events: auto;
   }
 
@@ -111,93 +109,71 @@
     background: rgba(255, 249, 236, 0.94);
     border: 3px solid #e7d8b9;
     border-radius: 20px;
-    padding: 8px 14px;
+    padding: 7px 13px;
     box-shadow: var(--shadow);
     display: grid;
-    grid-template-columns: repeat(4, minmax(84px, 1fr));
-    gap: 10px;
+    grid-template-columns: repeat(4, minmax(76px, 1fr));
+    gap: 9px;
   }
 
-  .stat-item {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
+  .stat-item { display: flex; flex-direction: column; gap: 3px; }
+  .stat-head { display: flex; justify-content: space-between; font-size: 11px; font-weight: 800; }
+  .stat-track { height: 7px; border-radius: 999px; background: #eadfc8; overflow: hidden; }
+  .stat-fill { height: 100%; border-radius: 999px; transition: width 0.5s ease; }
 
-  .stat-head {
-    display: flex;
-    justify-content: space-between;
-    font-size: 11px;
-    font-weight: 800;
-  }
-
-  .stat-track {
-    height: 7px;
-    border-radius: 999px;
-    background: #eadfc8;
-    overflow: hidden;
-  }
-
-  .stat-fill {
-    height: 100%;
-    border-radius: 999px;
-    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .btn-icon {
-    background: rgba(255, 249, 236, 0.95);
+  .btn-pill {
+    background: rgba(255, 249, 236, 0.96);
     border: 3px solid #e7d8b9;
     color: var(--ink);
     border-radius: 16px;
-    padding: 9px 13px;
-    font-size: 14px;
+    padding: 8px 12px;
+    font-family: inherit;
+    font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     box-shadow: var(--shadow);
-    transition: transform 0.15s ease, background 0.15s ease;
+    transition: transform 0.14s ease, background 0.14s ease;
+    white-space: nowrap;
   }
 
-  .btn-icon:hover { transform: translateY(-2px); background: #fff; }
+  .btn-pill:hover { transform: translateY(-2px); background: #fff; }
+  .btn-pill.active-mode { background: var(--mint-dark); color: #fff; border-color: #3d7a61; }
 
-  /* Floating Empathy Banner during Roam */
+  /* Bottom Status Banner */
   .empathy-banner {
     position: absolute;
-    bottom: 18px;
-    left: 50%;
-    transform: translateX(-50%);
+    bottom: 16px;
+    left: 20px;
     background: rgba(255, 249, 236, 0.95);
     border: 3px solid var(--mint);
     border-radius: 999px;
-    padding: 10px 22px;
+    padding: 9px 18px;
     box-shadow: var(--shadow);
     display: flex;
     align-items: center;
     gap: 12px;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 700;
     z-index: 12;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.35s ease, transform 0.35s ease;
+    transition: opacity 0.3s ease;
   }
 
-  .empathy-banner.visible {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  .empathy-banner.visible { opacity: 1; pointer-events: auto; }
 
   .speed-btn {
-    background: var(--mint);
+    background: var(--mint-dark);
     color: #fff;
     border: none;
     border-radius: 999px;
-    padding: 5px 12px;
+    padding: 4px 11px;
     font-size: 12px;
     font-weight: 800;
     cursor: pointer;
   }
 
-  /* Animal Crossing-Style Galgame Dialogue Overlay */
+  /* Dialogue Overlay */
   .dialogue-wrap {
     position: absolute;
     left: 24px;
@@ -213,15 +189,11 @@
     transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  .dialogue-wrap.active {
-    opacity: 1;
-    transform: translateY(0);
-    pointer-events: auto;
-  }
+  .dialogue-wrap.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
 
   .portrait-card {
-    width: 158px;
-    height: 172px;
+    width: 154px;
+    height: 168px;
     flex-shrink: 0;
     background: var(--cream);
     border: 5px solid #fff;
@@ -231,11 +203,7 @@
     position: relative;
   }
 
-  .portrait-card canvas {
-    width: 100%;
-    height: 100%;
-    display: block;
-  }
+  .portrait-card canvas { width: 100%; height: 100%; display: block; }
 
   .mood-chip {
     position: absolute;
@@ -248,7 +216,6 @@
     font-weight: 800;
     padding: 2px 10px;
     border-radius: 999px;
-    white-space: nowrap;
   }
 
   .dialogue-box {
@@ -256,7 +223,7 @@
     background: var(--cream);
     border: 5px solid #e6d5b5;
     border-radius: 28px;
-    padding: 20px 24px 18px;
+    padding: 18px 22px 16px;
     box-shadow: 0 14px 36px rgba(74, 55, 40, 0.24);
     position: relative;
   }
@@ -269,11 +236,10 @@
     color: #fff;
     font-weight: 900;
     font-size: 14px;
-    padding: 6px 18px;
+    padding: 5px 17px;
     border-radius: 999px;
     transform: rotate(-1.5deg);
     box-shadow: 0 4px 10px rgba(232, 122, 100, 0.35);
-    letter-spacing: 0.3px;
   }
 
   .dialogue-context {
@@ -282,30 +248,25 @@
     color: var(--mint-dark);
     text-transform: uppercase;
     letter-spacing: 0.7px;
-    margin-bottom: 6px;
+    margin-bottom: 5px;
   }
 
   .dialogue-text {
-    font-size: 16px;
-    line-height: 1.5;
+    font-size: 15.5px;
+    line-height: 1.48;
     font-weight: 700;
-    min-height: 52px;
-    margin-bottom: 12px;
-    color: var(--ink);
+    min-height: 48px;
+    margin-bottom: 11px;
   }
 
-  .choices-list {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 8px;
-  }
+  .choices-list { display: grid; gap: 7px; }
 
   .choice-btn {
     text-align: left;
     background: #fff;
     border: 2.5px solid #e2d1b2;
-    border-radius: 16px;
-    padding: 10px 14px;
+    border-radius: 15px;
+    padding: 9px 13px;
     cursor: pointer;
     font-family: inherit;
     font-size: 13.5px;
@@ -317,11 +278,7 @@
     transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
   }
 
-  .choice-btn:hover {
-    transform: translateX(4px);
-    border-color: var(--mint-dark);
-    background: #f4fcf8;
-  }
+  .choice-btn:hover { transform: translateX(4px); border-color: var(--mint-dark); background: #f4fcf8; }
 
   .choice-tag {
     flex-shrink: 0;
@@ -338,7 +295,7 @@
   .tag-probe { background: var(--lavender); }
   .tag-repair { background: #4f8bc9; }
 
-  /* Evening Reflection / Ending Modal */
+  /* Modal */
   .modal-backdrop {
     position: absolute;
     inset: 0;
@@ -354,69 +311,40 @@
     transition: opacity 0.3s ease;
   }
 
-  .modal-backdrop.active {
-    opacity: 1;
-    pointer-events: auto;
-  }
+  .modal-backdrop.active { opacity: 1; pointer-events: auto; }
 
   .journal-card {
     width: min(640px, 100%);
     background: var(--cream);
     border: 6px solid #e6d5b5;
     border-radius: 30px;
-    padding: 26px 30px;
+    padding: 24px 28px;
     box-shadow: 0 20px 50px rgba(45, 36, 30, 0.35);
     max-height: 92%;
     overflow-y: auto;
   }
 
-  .journal-title {
-    margin: 0 0 6px;
-    font-size: 22px;
-    font-weight: 900;
-    color: var(--ink);
-  }
-
-  .journal-sub {
-    margin: 0 0 16px;
-    font-size: 13.5px;
-    color: var(--ink-soft);
-    font-weight: 700;
-  }
-
+  .journal-title { margin: 0 0 6px; font-size: 21px; font-weight: 900; }
+  .journal-sub { margin: 0 0 14px; font-size: 13px; color: var(--ink-soft); font-weight: 700; }
   .journal-block {
     background: #fff;
     border: 2px solid #ece0c7;
-    border-radius: 18px;
-    padding: 13px 16px;
-    margin-bottom: 12px;
-    font-size: 14px;
+    border-radius: 16px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+    font-size: 13.5px;
     line-height: 1.5;
   }
-
   .journal-block strong {
     display: block;
-    font-size: 12px;
+    font-size: 11.5px;
     text-transform: uppercase;
     letter-spacing: 0.6px;
     color: var(--mint-dark);
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
-
-  .delta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin: 12px 0 18px;
-  }
-
-  .delta-pill {
-    font-size: 12px;
-    font-weight: 800;
-    padding: 5px 11px;
-    border-radius: 999px;
-    background: var(--cream-deep);
-  }
+  .delta-row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 16px; }
+  .delta-pill { font-size: 12px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--cream-deep); }
 
   .btn-primary {
     width: 100%;
@@ -424,18 +352,15 @@
     color: #fff;
     border: none;
     border-radius: 18px;
-    padding: 13px 20px;
+    padding: 12px 20px;
     font-family: inherit;
     font-size: 15px;
     font-weight: 900;
     cursor: pointer;
     box-shadow: 0 6px 16px rgba(79, 148, 120, 0.35);
-    transition: transform 0.15s ease, filter 0.15s ease;
   }
 
-  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
-
-  /* Loading Screen */
+  /* Loader */
   .loader-overlay {
     position: absolute;
     inset: 0;
@@ -447,85 +372,41 @@
     justify-content: center;
     text-align: center;
     padding: 24px;
-    transition: opacity 0.45s ease;
+    transition: opacity 0.4s ease;
   }
+  .loader-overlay.hidden { opacity: 0; pointer-events: none; }
+  .loader-title { font-size: 30px; font-weight: 900; margin: 0 0 6px; }
+  .loader-sub { font-size: 13.5px; color: var(--ink-soft); font-weight: 700; margin: 0 0 16px; }
+  .loader-bar { width: 260px; height: 14px; background: #e9dec7; border-radius: 999px; overflow: hidden; border: 2px solid #fff; margin-bottom: 8px; }
+  .loader-fill { width: 0%; height: 100%; background: linear-gradient(90deg, var(--mint), var(--gold)); transition: width 0.2s ease; }
+  .loader-status { font-size: 12px; font-weight: 800; color: var(--ink-soft); }
 
-  .loader-overlay.hidden {
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  .loader-title {
-    font-size: 32px;
-    font-weight: 900;
-    margin: 0 0 6px;
-    color: var(--ink);
-  }
-
-  .loader-sub {
-    font-size: 14px;
-    color: var(--ink-soft);
-    font-weight: 700;
-    margin: 0 0 18px;
-  }
-
-  .loader-bar {
-    width: 280px;
-    height: 14px;
-    background: #e9dec7;
-    border-radius: 999px;
-    overflow: hidden;
-    border: 2px solid #fff;
-    margin-bottom: 10px;
-  }
-
-  .loader-fill {
-    width: 0%;
-    height: 100%;
-    background: linear-gradient(90deg, var(--mint), var(--gold));
-    transition: width 0.2s ease;
-  }
-
-  .loader-status {
-    font-size: 12.5px;
-    font-weight: 800;
-    color: var(--ink-soft);
-  }
-
-  /* Stat Float Toast */
+  /* Toast */
   .toast-layer {
     position: absolute;
-    top: 76px;
-    right: 22px;
+    top: 74px;
+    right: 20px;
     z-index: 25;
     display: flex;
     flex-direction: column;
     gap: 6px;
     pointer-events: none;
   }
-
   .stat-toast {
     background: rgba(255, 249, 236, 0.96);
     border: 2px solid var(--gold);
     border-radius: 999px;
-    padding: 5px 12px;
+    padding: 4px 11px;
     font-size: 12px;
     font-weight: 900;
     box-shadow: var(--shadow);
     animation: toastPop 2.2s ease forwards;
   }
-
   @keyframes toastPop {
-    0% { opacity: 0; transform: translateY(8px) scale(0.95); }
-    15% { opacity: 1; transform: translateY(0) scale(1); }
-    80% { opacity: 1; transform: translateY(-4px); }
-    100% { opacity: 0; transform: translateY(-14px); }
-  }
-
-  @media (max-width: 820px) {
-    .stats-panel { grid-template-columns: repeat(2, 82px); gap: 6px; }
-    .portrait-card { display: none; }
-    .dialogue-text { font-size: 14px; }
+    0% { opacity: 0; transform: translateY(8px); }
+    15% { opacity: 1; transform: translateY(0); }
+    85% { opacity: 1; transform: translateY(-4px); }
+    100% { opacity: 0; transform: translateY(-12px); }
   }
 </style>
 </head>
@@ -540,7 +421,7 @@
       <span class="day-pill" id="hudDay">DAY 1</span>
       <div>
         <span class="phase-text" id="hudPhase">Morning at Home</span>
-        <span class="phase-sub" id="hudSub">3/F Tong Lau Flat • Click neighbors while Chloe walks!</span>
+        <span class="phase-sub" id="hudSub">3/F Tong Lau • Expanded 4-Direction Hong Kong Town</span>
       </div>
     </div>
 
@@ -563,19 +444,20 @@
           <div class="stat-track"><div class="stat-fill" id="barGuard" style="width:35%; background:#9c88c4;"></div></div>
         </div>
       </div>
-      <button class="btn-icon" id="muteBtn" title="Toggle cozy chimes">🔊</button>
+      <button class="btn-pill" id="modeBtn" title="Switch between Story Mode and Free GBA Town Walk">🚶 Free Walk</button>
+      <button class="btn-pill" id="muteBtn" title="Toggle chimes">🔊</button>
     </div>
   </div>
 
   <div class="toast-layer" id="toastLayer"></div>
 
-  <!-- Empathy Window Status Pill -->
+  <!-- Bottom Roam / Free Walk Banner -->
   <div class="empathy-banner" id="empathyBanner">
-    <span>🫧 Full Empathy Window Active — Watching Chloe's inner voice in town</span>
+    <span id="bannerText">🫧 Full Empathy Window — Following Chloe across town</span>
     <button class="speed-btn" id="speedBtn">1x Speed</button>
   </div>
 
-  <!-- Galgame Dialogue Overlay -->
+  <!-- Galgame Dialogue -->
   <div class="dialogue-wrap" id="dialogueWrap">
     <div class="portrait-card">
       <canvas id="portraitCanvas" width="160" height="174"></canvas>
@@ -583,23 +465,23 @@
     </div>
     <div class="dialogue-box">
       <div class="nametag" id="speakerName">Chloe (凱琳)</div>
-      <div class="dialogue-context" id="dialogueContext">Morning • Kitchen</div>
+      <div class="dialogue-context" id="dialogueContext">Morning</div>
       <div class="dialogue-text" id="dialogueText"></div>
       <div class="choices-list" id="choicesList"></div>
     </div>
   </div>
 
-  <!-- Evening Reflection / Final Profile Modal -->
+  <!-- Reflection Modal -->
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="journal-card" id="journalCard"></div>
   </div>
 
-  <!-- Preload Screen -->
+  <!-- Preloader -->
   <div class="loader-overlay" id="loaderOverlay">
     <h1 class="loader-title">Homebound HK</h1>
-    <p class="loader-sub">A Cozy Hong Kong Parenting Story • Preloading Neighborhood Art</p>
+    <p class="loader-sub">Expanded GBA-Style 2D Hong Kong Neighborhood Demo</p>
     <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
-    <div class="loader-status" id="loaderStatus">Preparing ./assets/...</div>
+    <div class="loader-status" id="loaderStatus">Loading ./assets/...</div>
   </div>
 </div>
 
@@ -608,9 +490,28 @@
   'use strict';
 
   /* =========================================================================
-     1. ASSET MANIFEST — Preloads your 8 PNGs automatically from ./assets/
-        Auto-detects transparent borders when hosted online (GitHub Pages) and
-        falls back to calibrated default bounds when opened locally (file://).
+     1. WORLD DIMENSIONS (~3.5x Expanded 4-Direction GBA Town Grid)
+     ========================================================================= */
+  const VIEW_W = 1200;
+  const VIEW_H = 700;
+  const WORLD_W = 2600;
+  const WORLD_H = 1500;
+
+  // Road & 4-Direction Path Coordinates
+  const NORTH_LANE_Y = 390;      // East <-> West upper residential & school path
+  const ROAD_TOP_Y = 740;        // Main Avenue asphalt top
+  const ROAD_BOT_Y = 850;        // Main Avenue asphalt bottom
+  const MAIN_NORTH_WALK_Y = 712; // Sidewalk north of main road
+  const MAIN_SOUTH_WALK_Y = 882; // Sidewalk south of main road
+  const SOUTH_PARK_Y = 1325;     // East <-> West park & basketball court loop
+
+  const CROSS_WEST_X = 180;      // North <-> South West Alley
+  const CROSS_CENTER_X = 1300;   // North <-> South Central Town Square
+  const CROSS_EAST_X = 2420;     // North <-> South East School-to-Court Lane
+  const CROSSINGS_X = [CROSS_WEST_X, CROSS_CENTER_X, CROSS_EAST_X];
+
+  /* =========================================================================
+     2. ASSET PRELOADER (Uses your existing 8 PNGs from ./assets/)
      ========================================================================= */
   const ASSET_MANIFEST = {
     tong_lau:    './assets/tong_lau.png',
@@ -623,7 +524,6 @@
     park_banyan: './assets/park_banyan.png'
   };
 
-  // Fallback tight crop boxes (normalized 0..1) used when file:// blocks pixel scanning
   const DEFAULT_TRIM_BOXES = {
     tong_lau:    { x: 0.14, y: 0.04, w: 0.72, h: 0.90 },
     cafe:        { x: 0.13, y: 0.04, w: 0.74, h: 0.91 },
@@ -639,31 +539,23 @@
   const ASSET_BOUNDS = {};
 
   function computeTrimBox(img, key) {
-    const fallback = DEFAULT_TRIM_BOXES[key] || { x: 0, y: 0, w: 1, h: 1 };
-    const iw = img.naturalWidth;
-    const ih = img.naturalHeight;
-    if (!iw || !ih) return { sx: 0, sy: 0, sw: iw || 1, sh: ih || 1 };
-
-    // Try exact pixel-alpha scan (works on GitHub Pages / http servers)
+    const fb = DEFAULT_TRIM_BOXES[key] || { x: 0, y: 0, w: 1, h: 1 };
+    const iw = img.naturalWidth, ih = img.naturalHeight;
+    if (!iw || !ih) return { sx: 0, sy: 0, sw: 1, sh: 1 };
     try {
-      const scanScale = Math.min(1, 256 / Math.max(iw, ih));
-      const sw = Math.max(1, Math.round(iw * scanScale));
-      const sh = Math.max(1, Math.round(ih * scanScale));
+      const s = Math.min(1, 256 / Math.max(iw, ih));
+      const sw = Math.max(1, Math.round(iw * s)), sh = Math.max(1, Math.round(ih * s));
       const off = document.createElement('canvas');
-      off.width = sw;
-      off.height = sh;
+      off.width = sw; off.height = sh;
       const octx = off.getContext('2d', { willReadFrequently: true });
       octx.drawImage(img, 0, 0, sw, sh);
       const data = octx.getImageData(0, 0, sw, sh).data;
-
       let minX = sw, minY = sh, maxX = -1, maxY = -1;
       for (let y = 0; y < sh; y++) {
         for (let x = 0; x < sw; x++) {
           if (data[(y * sw + x) * 4 + 3] > 24) {
-            if (x < minX) minX = x;
-            if (x > maxX) maxX = x;
-            if (y < minY) minY = y;
-            if (y > maxY) maxY = y;
+            if (x < minX) minX = x; if (x > maxX) maxX = x;
+            if (y < minY) minY = y; if (y > maxY) maxY = y;
           }
         }
       }
@@ -675,407 +567,298 @@
           sh: Math.ceil(((maxY - minY + 1) / sh) * ih)
         };
       }
-    } catch (_) {
-      // Safe fallback when opened locally via file://
-    }
-
-    return {
-      sx: Math.round(fallback.x * iw),
-      sy: Math.round(fallback.y * ih),
-      sw: Math.round(fallback.w * iw),
-      sh: Math.round(fallback.h * ih)
-    };
+    } catch (_) {}
+    return { sx: Math.round(fb.x * iw), sy: Math.round(fb.y * ih), sw: Math.round(fb.w * iw), sh: Math.round(fb.h * ih) };
   }
 
   function preloadAssets(onProgress) {
     const entries = Object.entries(ASSET_MANIFEST);
     let done = 0;
-    let loadedCount = 0;
-
     return Promise.all(entries.map(([key, src]) => new Promise((resolve) => {
       const img = new Image();
-      img.onload = () => {
-        ASSETS[key] = img;
-        ASSET_BOUNDS[key] = computeTrimBox(img, key);
-        loadedCount++;
-        done++;
-        onProgress(done, entries.length, key, true);
-        resolve();
-      };
-      img.onerror = () => {
-        ASSETS[key] = null;
-        ASSET_BOUNDS[key] = null;
-        done++;
-        onProgress(done, entries.length, key, false);
-        resolve();
-      };
+      img.onload = () => { ASSETS[key] = img; ASSET_BOUNDS[key] = computeTrimBox(img, key); done++; onProgress(done, entries.length, key, true); resolve(); };
+      img.onerror = () => { ASSETS[key] = null; ASSET_BOUNDS[key] = null; done++; onProgress(done, entries.length, key, false); resolve(); };
       img.src = src;
-    }))).then(() => {
-      console.info(`[Homebound HK] Preloaded ${loadedCount}/${entries.length} PNG assets from ./assets/.`);
-      return loadedCount;
-    });
+    })));
   }
 
   /* =========================================================================
-     2. COZY WEB AUDIO CHIMES (Soft Marimba / Kalimba Notes)
+     3. COZY AUDIO CHIMES
      ========================================================================= */
   const Sound = {
-    ctx: null,
-    muted: false,
+    ctx: null, muted: false,
     ensure() {
       if (this.muted) return null;
       if (!this.ctx) {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (AudioCtx) this.ctx = new AudioCtx();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
       }
       if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
       return this.ctx;
     },
-    note(freq, duration = 0.14, volume = 0.06, delay = 0) {
+    note(freq, dur = 0.14, vol = 0.055, delay = 0) {
       const ctx = this.ensure();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
+      const osc = ctx.createOscillator(), g = ctx.createGain();
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(freq, now);
-      gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(now);
-      osc.stop(now + duration + 0.02);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
     },
-    chimeWarm() { this.note(523.25, 0.16, 0.06, 0); this.note(659.25, 0.18, 0.06, 0.08); this.note(783.99, 0.24, 0.06, 0.16); },
-    chimeSoft() { this.note(440, 0.14, 0.05, 0); this.note(523.25, 0.18, 0.05, 0.07); },
-    chimeTense() { this.note(349.23, 0.16, 0.05, 0); this.note(311.13, 0.2, 0.05, 0.09); },
+    chimeWarm() { this.note(523.25, 0.15, 0.05, 0); this.note(659.25, 0.17, 0.05, 0.08); this.note(783.99, 0.22, 0.05, 0.16); },
+    chimeSoft() { this.note(440, 0.14, 0.045, 0); this.note(523.25, 0.16, 0.045, 0.07); },
+    chimeTense() { this.note(349.23, 0.15, 0.045, 0); this.note(311.13, 0.2, 0.045, 0.08); },
     pop() { this.note(620, 0.08, 0.04, 0); }
   };
 
   /* =========================================================================
-     3. GAME STATE & 3-DAY PARENTING SCENARIOS
+     4. TOWN LANDMARKS, WAYPOINTS & COLLIDERS (North, South, East, West)
+     ========================================================================= */
+  const BUILDINGS = [
+    // --- NORTH ROW (Residential NW + School & Tutor NE) ---
+    { key: 'tong_lau',   label: 'Home (3/F Tong Lau)', x: 390,  baseY: 348, maxW: 225, maxH: 310, mapColor: '#7ec4a8' },
+    { key: 'stationery', label: '文具店 Stationery',    x: 840,  baseY: 348, maxW: 225, maxH: 195, mapColor: '#e9b86c' },
+    { key: 'school',     label: '聖和中學 School',      x: 1740, baseY: 348, maxW: 420, maxH: 260, mapColor: '#d97a6c' },
+    { key: 'tutor',      label: '星光補習社 Tutor',     x: 2220, baseY: 348, maxW: 235, maxH: 225, mapColor: '#8ba8d9' },
+
+    // --- MIDDLE ROW (Main Street Commercial West -> East) ---
+    { key: 'cafe',       label: '金華冰室 Cafe',        x: 470,  baseY: 682, maxW: 255, maxH: 220, mapColor: '#e88b6d' },
+    { key: 'store_24h',  label: '24H Corner Store',    x: 940,  baseY: 682, maxW: 245, maxH: 205, mapColor: '#f0b95b' },
+    { key: 'snacks',     label: '小食店 Snack Stall',   x: 1690, baseY: 682, maxW: 225, maxH: 185, mapColor: '#e59a5e' },
+    { key: 'mtr_exit',   label: 'MTR 旺角 Exit B',     x: 2170, baseY: 682, maxW: 245, maxH: 200, mapColor: '#c96b63' },
+
+    // --- SOUTH DISTRICT (Rest Garden SW) ---
+    { key: 'park_banyan', label: 'Rest Garden',        x: 480,  baseY: 1248, maxW: 340, maxH: 245, mapColor: '#67ab6c' }
+  ];
+
+  const WAYPOINTS = {
+    home:         { x: 390,            y: NORTH_LANE_Y },
+    stationery:   { x: 840,            y: NORTH_LANE_Y },
+    northCenter:  { x: CROSS_CENTER_X, y: NORTH_LANE_Y },
+    school:       { x: 1740,           y: NORTH_LANE_Y },
+    tutor:        { x: 2220,           y: NORTH_LANE_Y },
+    northEast:    { x: CROSS_EAST_X,   y: NORTH_LANE_Y },
+    northWest:    { x: CROSS_WEST_X,   y: NORTH_LANE_Y },
+
+    westMainN:    { x: CROSS_WEST_X,   y: MAIN_NORTH_WALK_Y },
+    cafe:         { x: 470,            y: MAIN_NORTH_WALK_Y },
+    store:        { x: 940,            y: MAIN_NORTH_WALK_Y },
+    centerMainN:  { x: CROSS_CENTER_X, y: MAIN_NORTH_WALK_Y },
+    snacks:       { x: 1690,           y: MAIN_NORTH_WALK_Y },
+    mtr:          { x: 2170,           y: MAIN_NORTH_WALK_Y },
+    eastMainN:    { x: CROSS_EAST_X,   y: MAIN_NORTH_WALK_Y },
+
+    westMainS:    { x: CROSS_WEST_X,   y: MAIN_SOUTH_WALK_Y },
+    centerMainS:  { x: CROSS_CENTER_X, y: MAIN_SOUTH_WALK_Y },
+    eastMainS:    { x: CROSS_EAST_X,   y: MAIN_SOUTH_WALK_Y },
+
+    parkSouth:    { x: 480,            y: SOUTH_PARK_Y },
+    pondSouth:    { x: 930,            y: SOUTH_PARK_Y },
+    southCenter:  { x: CROSS_CENTER_X, y: SOUTH_PARK_Y },
+    courtSouth:   { x: 1860,           y: SOUTH_PARK_Y },
+    southEast:    { x: CROSS_EAST_X,   y: SOUTH_PARK_Y },
+    southWest:    { x: CROSS_WEST_X,   y: SOUTH_PARK_Y }
+  };
+
+  /* =========================================================================
+     5. GAME STATE & 3-DAY MULTI-DIRECTION SCENARIOS
      ========================================================================= */
   const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
 
   const state = {
+    mode: 'story',       // 'story' | 'freewalk'
     dayIndex: 0,
     phase: 'morning',
     timeOfDay: 'morning',
     stats: { love: 50, resp: 45, trust: 50, guard: 35 },
     dayStartStats: { love: 50, resp: 45, trust: 50, guard: 35 },
     morningStyle: 'warm',
-    history: [],
     chloeMood: 'neutral',
     speedMult: 1,
     activeThought: '',
-    neighborBubble: null
-  };
-
-  // Straight-on 2D Neighborhood Landmarks (Logical Canvas: 1200 x 700)
-  const SIDEWALK_TOP_Y = 398;
-  const ROAD_TOP_Y = 418;
-  const ROAD_BOT_Y = 532;
-  const ZEBRA_X = 588;
-  const PARK_WALK_Y = 562;
-
-  const BUILDINGS = [
-    { key: 'tong_lau',  label: 'Home (3/F Tong Lau)', x: 162,  baseY: 384, maxW: 215, maxH: 305 },
-    { key: 'cafe',      label: '金華冰室 Cafe',         x: 440,  baseY: 384, maxW: 255, maxH: 225 },
-    { key: 'store_24h', label: '24H Corner Store',    x: 745,  baseY: 384, maxW: 245, maxH: 205 },
-    { key: 'mtr_exit',  label: 'MTR 旺角 Exit B',      x: 1038, baseY: 384, maxW: 240, maxH: 195 }
-  ];
-
-  const WAYPOINTS = {
-    home:     { x: 162,     y: SIDEWALK_TOP_Y },
-    cafe:     { x: 440,     y: SIDEWALK_TOP_Y },
-    crossTop: { x: ZEBRA_X, y: SIDEWALK_TOP_Y },
-    crossBot: { x: ZEBRA_X, y: PARK_WALK_Y },
-    park:     { x: 325,     y: PARK_WALK_Y },
-    store:    { x: 745,     y: SIDEWALK_TOP_Y },
-    mtr:      { x: 1038,    y: SIDEWALK_TOP_Y }
+    neighborBubble: null,
+    roamRunId: 0
   };
 
   const DAYS = [
     {
       day: 1,
       title: 'The Morning Rush',
-      morningContext: 'Day 1 • 7:40 AM • 3/F Kitchen',
+      morningContext: 'Day 1 • 7:40 AM • NW Block (3/F Tong Lau)',
       morningMood: 'stressed',
-      morningText: "Ugh, my alarm didn't ring! I'm going to miss the 7:50 minibus... Sorry, I left my breakfast bowl in the sink again!",
+      morningText: "Ugh, my alarm didn't ring! I'm going to be late for morning assembly at St. Harmony... Sorry about my breakfast bowl in the sink!",
       morningChoices: [
-        {
-          style: 'warm', tag: 'Warm Boundary', tagClass: 'tag-warm',
-          label: "Rough start! Grab a bun for the road, and let's wash up together before dinner tonight.",
-          delta: { love: 10, resp: 9, trust: 8, guard: -7 },
-          moodAfter: 'warm'
-        },
-        {
-          style: 'lecture', tag: 'Lecture', tagClass: 'tag-lecture',
-          label: "You're always disorganized. If you can't manage a bowl, how will you survive DSE?",
-          delta: { love: -11, resp: 3, trust: -10, guard: 14 },
-          moodAfter: 'guarded'
-        },
-        {
-          style: 'rescue', tag: 'Over-Rescue', tagClass: 'tag-rescue',
-          label: "Just run! Don't worry about a thing—I'll wash the dishes and tidy your desk for you.",
-          delta: { love: 6, resp: -10, trust: 2, guard: 0 },
-          moodAfter: 'neutral'
-        }
+        { style: 'warm', tag: 'Warm Boundary', tagClass: 'tag-warm', label: "Rough start! Grab a bun on the way to school, and let's wash up together before dinner.", delta: { love: 10, resp: 9, trust: 8, guard: -7 }, moodAfter: 'warm' },
+        { style: 'lecture', tag: 'Lecture', tagClass: 'tag-lecture', label: "You're always disorganized. If you can't handle a bowl, how will you survive DSE?", delta: { love: -11, resp: 3, trust: -10, guard: 14 }, moodAfter: 'guarded' },
+        { style: 'rescue', tag: 'Over-Rescue', tagClass: 'tag-rescue', label: "Just run to school! Don't worry—I'll wash everything and tidy your room for you.", delta: { love: 6, resp: -10, trust: 2, guard: 0 }, moodAfter: 'neutral' }
       ],
       roamStops: [
         {
-          to: ['cafe'],
+          to: ['northCenter', 'school'],
           time: 'morning',
           mood: { warm: 'calm', lecture: 'sad', rescue: 'neutral' },
           thought: {
-            warm: "Kelvin wants to skip homeroom for milk tea... I'll grab a takeaway bun and still make it on time.",
-            lecture: "Spilled water on my sleeve at the cafe. Mom's right—I mess up even tiny things.",
-            rescue: "Oops, forgot my gym shirt. Whatever, Mom always notices and sorts it out anyway."
+            warm: "Made it to St. Harmony School gate right before the bell! Glad Mom didn't yell—I can actually focus in class.",
+            lecture: "Barely made the school gate... Mom's words are still ringing in my ears.",
+            rescue: "Oops, forgot my PE shirt again. Whatever, Mom always notices and sorts it out."
           }
         },
         {
-          to: ['mtr'],
+          to: ['northEast', 'eastMainN', 'mtr'],
           time: 'afternoon',
           mood: { warm: 'stressed', lecture: 'sad', rescue: 'stressed' },
           thought: {
-            warm: "Octopus card declined at the MTR gate! Embarrassing... breathe. I'll top it up calmly and keep track next week.",
-            lecture: "Octopus card beeped red in front of my whole class! I am NOT telling Mom—I can't handle another lecture.",
-            rescue: "Zero balance at the MTR gate?! Ugh, why didn't Mom remind me to top it up last night?"
+            warm: "Octopus card declined at MTR Exit B! Embarrassing... breathe. I'll top it up calmly and keep track next week.",
+            lecture: "Octopus card beeped red in front of my classmates! Definitely NOT telling Mom tonight.",
+            rescue: "Zero balance at the MTR?! Ugh, why didn't Mom check my card last night?"
           }
         },
         {
-          to: ['home'],
+          to: ['centerMainN', 'cafe', 'westMainN', 'northWest', 'home'],
           time: 'dusk',
           mood: { warm: 'tired', lecture: 'guarded', rescue: 'tired' },
           thought: {
-            warm: "Long day... at least home doesn't feel like a courtroom.",
-            lecture: "Already bracing for the interrogation when I open the door.",
-            rescue: "I'm exhausted. Hopefully dinner's ready so I can crash."
+            warm: "Smells like fresh egg tarts outside 金華冰室. Heading back up to our Tong Lau flat.",
+            lecture: "Walking past the cafe... already dreading opening the front door.",
+            rescue: "Exhausted. Hopefully dinner's ready when I get home."
           }
         }
       ],
       eveningContext: 'Day 1 • 7:15 PM • Front Door (Mask vs. Reality)',
       eveningMood: 'guarded',
       eveningText: "She kicks off her loafers loudly. \"Why are there always bags in the hallway?! Seriously, leave me alone—my day was FINE!\"",
-      eveningChoices: (morningStyle) => {
+      eveningChoices: (ms) => {
         const base = [
-          {
-            style: 'warm', tag: 'Empathy + Boundary', tagClass: 'tag-warm',
-            label: "Sounds like today drained you. I'm not okay with being snapped at, so let's take a breath—soup's warm when you're ready.",
-            delta: { love: 12, resp: 8, trust: 11, guard: -12 },
-            moodAfter: 'warm',
-            result: "Chloe freezes by her bedroom door, lets out a shaky sigh, and quietly lines up her shoes. Ten minutes later, she comes out for soup and washes her morning bowl."
-          },
-          {
-            style: 'probe', tag: 'Interrogate', tagClass: 'tag-probe',
-            label: "Did something happen at the MTR with your classmates? Tell me right now what's wrong.",
-            delta: { love: -2, resp: 0, trust: -8, guard: 11 },
-            moodAfter: 'guarded',
-            result: "\"Why are you always investigating me?!\" Feeling cornered, Chloe retreats behind a locked bedroom door."
-          },
-          {
-            style: 'lecture', tag: 'React to Surface', tagClass: 'tag-lecture',
-            label: "Don't take that tone with me! Pick up your shoes and wash your sink dishes this instant.",
-            delta: { love: -10, resp: 2, trust: -12, guard: 16 },
-            moodAfter: 'guarded',
-            result: "The hallway turns icy. Chloe washes the bowl stiffly in silence and eats dinner in her room."
-          }
+          { style: 'warm', tag: 'Empathy + Boundary', tagClass: 'tag-warm', label: "Sounds like today drained you. Don't snap at me—take a breather, and soup's warm when you're ready.", delta: { love: 12, resp: 8, trust: 11, guard: -12 }, moodAfter: 'warm', result: "Chloe pauses, lets out a shaky breath, and neatly lines up her shoes before washing her morning bowl." },
+          { style: 'probe', tag: 'Interrogate', tagClass: 'tag-probe', label: "Did something happen at school or the MTR? Tell me right now what's wrong.", delta: { love: -2, resp: 0, trust: -8, guard: 11 }, moodAfter: 'guarded', result: "\"Why are you always investigating me?!\" Feeling cornered, Chloe locks her bedroom door." },
+          { style: 'lecture', tag: 'React to Surface', tagClass: 'tag-lecture', label: "Don't take that tone with me! Put your shoes away and wash your dishes right now.", delta: { love: -10, resp: 2, trust: -12, guard: 16 }, moodAfter: 'guarded', result: "The flat turns icy. Chloe washes the bowl stiffly in silence and eats alone." }
         ];
-        if (morningStyle === 'lecture') {
-          base.unshift({
-            style: 'repair', tag: 'Repair & Apologize', tagClass: 'tag-repair',
-            label: "Hey—I was too harsh about the dishes this morning. I'm sorry. Take a breather; I'm here whenever you want to talk.",
-            delta: { love: 15, resp: 7, trust: 15, guard: -16 },
-            moodAfter: 'warm',
-            result: "Chloe blinks in surprise—her shoulders drop instantly. \"...Thanks. My Octopus card failed at the gate today and I felt so dumb.\" Modeling apology opens the door."
-          });
+        if (ms === 'lecture') {
+          base.unshift({ style: 'repair', tag: 'Repair & Apologize', tagClass: 'tag-repair', label: "Hey—I was too harsh this morning. I'm sorry. Take a breath; I'm here whenever you want to talk.", delta: { love: 15, resp: 7, trust: 15, guard: -16 }, moodAfter: 'warm', result: "Chloe's shoulders drop immediately. \"...Thanks. My Octopus card failed at the MTR and I felt so dumb.\"" });
         }
         return base;
       },
-      lesson: "Teens often wear a prickly mask at home after feeling embarrassed in public. Holding a calm boundary without matching their heat teaches both respect and emotional safety."
+      lesson: "Teens often wear a prickly mask at home after feeling embarrassed in public. Calm boundaries plus emotional safety invite honesty."
     },
     {
       day: 2,
       title: 'The Mock Exam Weight',
       morningContext: 'Day 2 • 7:55 AM • Dining Table',
       morningMood: 'tired',
-      morningText: "Chloe stares at her half-eaten toast, dark circles under her eyes. \"We get our Math mock scores back today. I studied till 1 AM and I still blanked out.\"",
+      morningText: "Chloe stares at her toast with tired eyes. \"We get our Math mock scores back at school today, then I have Star Tutor Centre after... I blanked out on Section B.\"",
       morningChoices: [
-        {
-          style: 'warm', tag: 'Validate Effort', tagClass: 'tag-warm',
-          label: "I saw how hard you worked. One mock paper doesn't define you—tonight we can look at a saner sleep schedule together.",
-          delta: { love: 11, resp: 8, trust: 10, guard: -8 },
-          moodAfter: 'calm'
-        },
-        {
-          style: 'lecture', tag: 'Pressure & Compare', tagClass: 'tag-lecture',
-          label: "Blanking out means you didn't drill enough past papers. Auntie Mei's nephew studies till 2 AM every night.",
-          delta: { love: -12, resp: 2, trust: -11, guard: 15 },
-          moodAfter: 'sad'
-        },
-        {
-          style: 'rescue', tag: 'Dismiss Stress', tagClass: 'tag-rescue',
-          label: "Don't stress! If you feel tired, I can write you a sick note to skip the afternoon classes.",
-          delta: { love: 5, resp: -11, trust: 1, guard: 0 },
-          moodAfter: 'neutral'
-        }
+        { style: 'warm', tag: 'Validate Effort', tagClass: 'tag-warm', label: "I saw how hard you studied. One paper doesn't define you—tonight let's plan a saner sleep schedule together.", delta: { love: 11, resp: 8, trust: 10, guard: -8 }, moodAfter: 'calm' },
+        { style: 'lecture', tag: 'Pressure & Compare', tagClass: 'tag-lecture', label: "Blanking out means not enough past papers. Auntie Mei's nephew drills till 2 AM.", delta: { love: -12, resp: 2, trust: -11, guard: 15 }, moodAfter: 'sad' },
+        { style: 'rescue', tag: 'Dismiss Stress', tagClass: 'tag-rescue', label: "Don't stress! If you're tired, I can call school and cancel your tutor class today.", delta: { love: 5, resp: -11, trust: 1, guard: 0 }, moodAfter: 'neutral' }
       ],
       roamStops: [
         {
-          to: ['store'],
+          to: ['northCenter', 'school', 'tutor'],
           time: 'afternoon',
           mood: { warm: 'calm', lecture: 'sad', rescue: 'stressed' },
           thought: {
-            warm: "Got 64% on the mock... stings, but not the end of the world. Grabbing lemon tea and reviewing the geometry errors.",
-            lecture: "64%. Auntie Mei's nephew probably got 95%. Maybe I should hide this paper at the bottom of my bag.",
-            rescue: "64%... I kind of wish I'd stayed home today. Looking at these red marks makes me want to run away."
+            warm: "64% on the mock... stings, but Star Tutor's worksheet actually cleared up my geometry mistake.",
+            lecture: "64%. Auntie Mei's nephew probably got 95%. I'm hiding this paper in my folder.",
+            rescue: "64%... I wish I could just skip all these classes and hide at home."
           }
         },
         {
-          to: ['crossTop', 'crossBot', 'park'],
+          to: ['northEast', 'eastMainN', 'centerMainN', 'centerMainS', 'southCenter', 'parkSouth'],
           time: 'dusk',
           mood: { warm: 'warm', lecture: 'sad', rescue: 'tired' },
           thought: {
-            warm: "The ginger cat under the banyan tree is so chill. Okay—one step at a time, and I'm sleeping by 11 PM tonight.",
-            lecture: "Sitting by the banyan tree so I can delay going home for ten more minutes...",
-            rescue: "Maybe I'll just pet the cat and ask Mom to handle my tutor reschedule."
+            warm: "Detoured South to the Rest Garden! Petting the ginger cat under the banyan tree always resets my brain.",
+            lecture: "Sitting by the banyan tree in the South park just to delay going home a few more minutes...",
+            rescue: "Maybe I'll watch the koi pond and ask Mom to handle my tutor reschedule."
           }
         },
         {
-          to: ['crossBot', 'crossTop', 'home'],
+          to: ['southWest', 'westMainS', 'westMainN', 'northWest', 'home'],
           time: 'dusk',
           mood: { warm: 'calm', lecture: 'guarded', rescue: 'tired' },
           thought: {
-            warm: "Going to show Mom the paper and plan my revision week.",
-            lecture: "Hide the paper in my math folder. Smile and say 'nothing much happened'.",
+            warm: "Walking up West Alley back home—ready to show Mom the paper and make a real plan.",
+            lecture: "Smile and say 'nothing much happened' when I get inside.",
             rescue: "Too tired to plan anything tonight."
           }
         }
       ],
       eveningContext: 'Day 2 • 7:45 PM • Living Room Table',
       eveningMood: 'stressed',
-      eveningText: "Chloe zips her backpack tightly and avoids eye contact. \"Oh, school? Just normal classes. I'm going to my room to... organize notes.\"",
-      eveningChoices: (morningStyle) => {
+      eveningText: "Chloe zips her backpack tightly and avoids eye contact. \"Oh, school and tutor? Just normal stuff. I'll go organize notes.\"",
+      eveningChoices: (ms) => {
         const base = [
-          {
-            style: 'warm', tag: 'Curiosity + Trust', tagClass: 'tag-warm',
-            label: "I cut some orange slices for us. No pressure to share scores right now—just know I'm on your team whether it was a win or a bruise.",
-            delta: { love: 12, resp: 9, trust: 12, guard: -11 },
-            moodAfter: 'warm',
-            result: "Chloe hesitates, then pulls the 64% paper from her bag. \"I messed up Section B... can you quiz me on the formulas after dinner so I sleep earlier?\""
-          },
-          {
-            style: 'lecture', tag: 'Demand Results', tagClass: 'tag-lecture',
-            label: "Show me the math mock paper right now. If you're hiding it, it must be awful.",
-            delta: { love: -11, resp: 1, trust: -13, guard: 16 },
-            moodAfter: 'guarded',
-            result: "Chloe drops the paper onto the table with trembling hands. \"Here. Be disappointed.\" Trust takes a heavy hit."
-          },
-          {
-            style: 'rescue', tag: 'Over-Fix', tagClass: 'tag-rescue',
-            label: "Forget studying tonight! I'll email your teacher to ask for easier homework this week.",
-            delta: { love: 4, resp: -10, trust: -2, guard: 2 },
-            moodAfter: 'stressed',
-            result: "\"Mom, please don't email my teacher—that's so embarrassing!\" Taking over robs her of ownership."
-          }
+          { style: 'warm', tag: 'Curiosity + Trust', tagClass: 'tag-warm', label: "I sliced some oranges for us. No pressure to share scores—just know I'm on your team win or lose.", delta: { love: 12, resp: 9, trust: 12, guard: -11 }, moodAfter: 'warm', result: "Chloe pulls out the 64% paper. \"I tripped on Section B... can you quiz me on the formulas so I sleep by 11?\"" },
+          { style: 'lecture', tag: 'Demand Results', tagClass: 'tag-lecture', label: "Hand over the math paper right now. If you're hiding it, it must be terrible.", delta: { love: -11, resp: 1, trust: -13, guard: 16 }, moodAfter: 'guarded', result: "She sets the paper down stiffly. \"Here. Be disappointed.\" Trust shrinks." },
+          { style: 'rescue', tag: 'Over-Fix', tagClass: 'tag-rescue', label: "Forget studying—I'll email your teacher to ask for lighter homework this week.", delta: { love: 4, resp: -10, trust: -2, guard: 2 }, moodAfter: 'stressed', result: "\"Mom, please don't email my teacher—that's so embarrassing!\"" }
         ];
-        if (morningStyle === 'lecture') {
-          base.unshift({
-            style: 'repair', tag: 'Repair Comparison', tagClass: 'tag-repair',
-            label: "I shouldn't have compared you to Auntie Mei's nephew this morning—that wasn't fair. How are *you* feeling after today?",
-            delta: { love: 14, resp: 8, trust: 14, guard: -15 },
-            moodAfter: 'warm',
-            result: "Chloe exhales a long breath she'd been holding all day. \"Honestly? Scared I'll let you down. I got 64%, but I figured out why.\""
-          });
+        if (ms === 'lecture') {
+          base.unshift({ style: 'repair', tag: 'Repair Comparison', tagClass: 'tag-repair', label: "Comparing you to Auntie Mei's nephew wasn't fair—I'm sorry. How are *you* feeling after today?", delta: { love: 14, resp: 8, trust: 14, guard: -15 }, moodAfter: 'warm', result: "Chloe exhales softly. \"Scared I'll let you down... I got 64%, but I actually spotted how to fix it.\"" });
         }
         return base;
       },
-      lesson: "Comparisons breed secrecy, while rescuing blocks growth. Separating a teen's worth from their grades invites honest problem-solving."
+      lesson: "Comparisons breed secrecy, while rescuing blocks ownership. Separating worth from scores opens the door to honest teamwork."
     },
     {
       day: 3,
       title: 'Finding Her Own Voice',
       morningContext: 'Day 3 • 8:05 AM • Apartment Doorway',
       morningMood: 'stressed',
-      morningText: "Chloe is juggling poster tubes. \"My groupmate dumped his whole presentation part on me last night, and now he wants me to skip dinner to finish it at the cafe!\"",
+      morningText: "Chloe holds poster boards from the Stationery Shop. \"My groupmate dumped his project half on me and told me to meet him at the Basketball Court after school!\"",
       morningChoices: [
-        {
-          style: 'warm', tag: 'Coach Autonomy', tagClass: 'tag-warm',
-          label: "That's unfair of him. What boundary feels right to tell him today? Let's brainstorm a message—you make the final call.",
-          delta: { love: 10, resp: 12, trust: 10, guard: -8 },
-          moodAfter: 'warm'
-        },
-        {
-          style: 'rescue', tag: 'Step In & Control', tagClass: 'tag-rescue',
-          label: "Give me his mom's WhatsApp number—I'll message her right now and finish half the slides for you.",
-          delta: { love: 4, resp: -12, trust: -5, guard: 6 },
-          moodAfter: 'guarded'
-        },
-        {
-          style: 'lecture', tag: 'Blame & Dismiss', tagClass: 'tag-lecture',
-          label: "You let people walk all over you because you're too soft. Just deal with it and don't complain.",
-          delta: { love: -10, resp: 2, trust: -11, guard: 14 },
-          moodAfter: 'sad'
-        }
+        { style: 'warm', tag: 'Coach Autonomy', tagClass: 'tag-warm', label: "That's unfair of him. What boundary feels right to set today? Let's brainstorm—you make the final call.", delta: { love: 10, resp: 12, trust: 10, guard: -8 }, moodAfter: 'warm' },
+        { style: 'rescue', tag: 'Step In & Control', tagClass: 'tag-rescue', label: "Give me his mom's WhatsApp—I'll message her right now and finish half your slides.", delta: { love: 4, resp: -12, trust: -5, guard: 6 }, moodAfter: 'guarded' },
+        { style: 'lecture', tag: 'Blame & Dismiss', tagClass: 'tag-lecture', label: "People walk over you because you're too soft. Just deal with it and don't complain.", delta: { love: -10, resp: 2, trust: -11, guard: 14 }, moodAfter: 'sad' }
       ],
       roamStops: [
         {
-          to: ['cafe'],
-          time: 'afternoon',
-          mood: { warm: 'warm', lecture: 'sad', rescue: 'stressed' },
+          to: ['stationery', 'northCenter', 'school'],
+          time: 'morning',
+          mood: { warm: 'calm', lecture: 'sad', rescue: 'stressed' },
           thought: {
-            warm: "Just told Kelvin calmly: 'I'll finish my section by 5 PM, and you need to handle yours.' Wait... he actually agreed!",
-            lecture: "I couldn't speak up at the cafe. Now I'm stuck doing both halves and feeling invisible.",
-            rescue: "Hope Mom didn't actually text his mom... I feel like a little kid."
+            warm: "Picked up colored markers at 文具店 on the way to school—ready to speak up calmly today.",
+            lecture: "Grabbed extra poster paper so I can quietly do his half too...",
+            rescue: "Really hope Mom didn't message his family..."
           }
         },
         {
-          to: ['mtr'],
+          to: ['northEast', 'eastMainN', 'eastMainS', 'southEast', 'courtSouth'],
           time: 'afternoon',
           mood: { warm: 'warm', lecture: 'tired', rescue: 'guarded' },
           thought: {
-            warm: "Checked my Octopus card *before* the gate—plenty of balance! Feeling weirdly grown up today.",
-            lecture: "My shoulders ache. Just want this week to be over.",
-            rescue: "I need to learn to handle my own friends without Mom taking over."
+            warm: "Met Kelvin by the SE Basketball Court and told him calmly: 'I'll finish my part by 5 PM, you handle yours.' He actually respected it!",
+            lecture: "Couldn't say no at the basketball court. Stuck doing both halves again.",
+            rescue: "I want to learn to handle my own friends without Mom stepping in."
           }
         },
         {
-          to: ['crossTop', 'crossBot', 'park', 'crossBot', 'crossTop', 'home'],
+          to: ['southCenter', 'centerMainS', 'centerMainN', 'snacks', 'centerMainN', 'northCenter', 'home'],
           time: 'dusk',
           mood: { warm: 'warm', lecture: 'tired', rescue: 'neutral' },
           thought: {
-            warm: "Bought two warm egg tarts from 金華冰室 to share with Mom tonight!",
-            lecture: "Walking slow... wondering if I should even bring up the project.",
-            rescue: "Going home to talk things out."
+            warm: "Stopped by the Street Snack Stall for curry fishballs and egg waffles to share with Mom!",
+            lecture: "Walking back up Central Plaza slowly...",
+            rescue: "Heading home to talk things through."
           }
         }
       ],
       eveningContext: 'Day 3 • 7:20 PM • Cozy Living Room',
       eveningMood: 'calm',
-      eveningText: "Evening breeze drifts past the iron window grilles. Chloe sets her backpack neatly by the wall and looks over at you.",
+      eveningText: "Evening stars twinkle over Kowloon. Chloe sets her backpack down neatly and looks over at you.",
       eveningChoices: () => [
-        {
-          style: 'warm', tag: 'Celebrate Growth', tagClass: 'tag-warm',
-          label: "I'm proud of how you're learning to navigate hard days—not just getting things right, but speaking up with kindness. Want to share tea?",
-          delta: { love: 14, resp: 11, trust: 13, guard: -12 },
-          moodAfter: 'warm',
-          result: "Chloe smiles brightly and opens a warm paper box of golden egg tarts. \"Saved the flaky one for you. Thanks for trusting me to figure things out.\""
-        },
-        {
-          style: 'lecture', tag: 'Keep Pushing', tagClass: 'tag-lecture',
-          label: "Good, now don't relax too early—you still have three more subjects to catch up on before next month.",
-          delta: { love: -9, resp: 3, trust: -10, guard: 12 },
-          moodAfter: 'sad',
-          result: "The spark in Chloe's eyes dims slightly. She nods quietly and puts the pastry box away without opening it."
-        }
+        { style: 'warm', tag: 'Celebrate Growth', tagClass: 'tag-warm', label: "I'm proud of how you're learning to navigate hard days with kindness and backbone. Want to share tea?", delta: { love: 14, resp: 11, trust: 13, guard: -12 }, moodAfter: 'warm', result: "Chloe grins and opens a warm bag of crispy egg waffles. \"Saved the crunchy edge for you. Thanks for trusting me.\"" },
+        { style: 'lecture', tag: 'Keep Pushing', tagClass: 'tag-lecture', label: "Good, now don't relax—you still have three more subjects to catch up on.", delta: { love: -9, resp: 3, trust: -10, guard: 12 }, moodAfter: 'sad', result: "The warmth fades slightly from Chloe's smile as she quietly puts the snacks away." }
       ],
-      lesson: "True responsibility grows when parents shift from 'manager' to 'trusted consultant'—offering a warm safety net while letting teens practice their own voice."
+      lesson: "True responsibility blossoms when parents shift from 'manager' to 'trusted consultant'—offering warmth while letting teens practice their own voice."
     }
   ];
 
   /* =========================================================================
-     4. WORLD ENTITIES (Chloe, Grounded Vehicles w/ Wheel Geometry, Neighbors)
+     6. ENTITIES (Chloe, Camera, Vehicles w/ Grounded Wheels, Neighbors)
      ========================================================================= */
   const chloe = {
     x: WAYPOINTS.home.x,
@@ -1083,75 +866,39 @@
     facing: 1,
     walking: false,
     walkPhase: 0,
-    visible: false
+    visible: true,
+    clickTarget: null
   };
 
-  // Wheel coordinates normalized to the trimmed vehicle PNG (0..1 from left & bottom)
+  const cam = {
+    x: clamp(chloe.x - VIEW_W / 2, 0, WORLD_W - VIEW_W),
+    y: clamp(chloe.y - VIEW_H / 2, 0, WORLD_H - VIEW_H)
+  };
+
+  const keys = {};
+
+  // Grounded vehicles on the long 2600px Main Avenue (2 per lane for lively HK traffic)
   const vehicles = [
-    {
-      key: 'taxi',
-      x: 180, y: 468, dir: 1,
-      baseSpeed: 105, speed: 105,
-      w: 148, h: 82,
-      wheelSpin: 0,
-      wheels: [
-        { xNorm: 0.215, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' },
-        { xNorm: 0.818, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' }
-      ]
-    },
-    {
-      key: 'minibus',
-      x: 980, y: 518, dir: -1,
-      baseSpeed: 88, speed: 88,
-      w: 176, h: 102,
-      wheelSpin: 0,
-      wheels: [
-        { xNorm: 0.256, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' },
-        { xNorm: 0.768, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' }
-      ]
-    }
+    { key: 'taxi',    x: 340,  y: 786, dir: 1,  baseSpeed: 112, speed: 112, w: 148, h: 82, wheelSpin: 0,
+      wheels: [{ xNorm: 0.215, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' }, { xNorm: 0.818, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' }] },
+    { key: 'taxi',    x: 1680, y: 786, dir: 1,  baseSpeed: 102, speed: 102, w: 148, h: 82, wheelSpin: 0,
+      wheels: [{ xNorm: 0.215, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' }, { xNorm: 0.818, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' }] },
+    { key: 'minibus', x: 1120, y: 836, dir: -1, baseSpeed: 90,  speed: 90,  w: 176, h: 102, wheelSpin: 0,
+      wheels: [{ xNorm: 0.256, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' }, { xNorm: 0.768, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' }] },
+    { key: 'minibus', x: 2380, y: 836, dir: -1, baseSpeed: 96,  speed: 96,  w: 176, h: 102, wheelSpin: 0,
+      wheels: [{ xNorm: 0.256, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' }, { xNorm: 0.768, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' }] }
   ];
 
   const neighbors = [
-    {
-      id: 'mei', name: 'Auntie Mei', x: 316, y: 392, shirt: '#e68c7c', hair: '#5a463a',
-      lines: [
-        "Auntie Mei: \"Chloe looked so focused walking past today!\"",
-        "Auntie Mei: \"Fresh pineapple buns just came out of 金華冰室!\""
-      ]
-    },
-    {
-      id: 'chan', name: 'Uncle Chan', x: 890, y: 392, shirt: '#7aa595', hair: '#b8b2a8',
-      lines: [
-        "Uncle Chan: \"Teens need room to stumble—we all learned that way!\"",
-        "Uncle Chan: \"Nice evening breeze coming off the hills tonight.\""
-      ]
-    },
-    {
-      id: 'cat', name: 'Ginger Cat', x: 345, y: 584, isCat: true,
-      lines: [
-        "Ginger Cat: \"Prrrr... (Slow blink of approval)\"",
-        "Ginger Cat: \"Mrrp! (Chloe shared a quiet moment here)\""
-      ]
-    }
+    { id: 'mei',    name: 'Auntie Mei', x: 645,  y: 706, shirt: '#e68c7c', hair: '#5a463a', lines: ["Auntie Mei: \"Fresh pineapple buns just came out of 金華冰室!\"", "Auntie Mei: \"Try walking North to see St. Harmony School!\""] },
+    { id: 'kelvin', name: 'Kelvin',     x: 1760, y: 1210, shirt: '#5b8ec9', hair: '#3b3330', lines: ["Kelvin: \"Shooting hoops at the South-East court after school!\"", "Kelvin: \"Chloe stood her ground on our group project—respect!\""] },
+    { id: 'chan',   name: 'Uncle Chan', x: 1475, y: 706, shirt: '#7aa595', hair: '#b8b2a8', lines: ["Uncle Chan: \"Curry fishballs from the snack stall next door are top tier!\"", "Uncle Chan: \"Follow the Central Plaza south for the koi pond.\""] },
+    { id: 'missw',  name: 'Miss Wong',  x: 1580, y: 382, shirt: '#a487c4', hair: '#4a3a35', lines: ["Miss Wong: \"Welcome to St. Harmony Secondary School!\"", "Miss Wong: \"Rest matters just as much as mock exam prep.\""] },
+    { id: 'cat',    name: 'Ginger Cat', x: 515,  y: 1188, isCat: true, lines: ["Ginger Cat: \"Prrrr... (Slow blink under the banyan tree)\"", "Ginger Cat: \"Mrrp! (Best napping bench in Hong Kong)\""] }
   ];
-
-  const clouds = [
-    { x: 120, y: 66, s: 1.0, v: 9 },
-    { x: 470, y: 46, s: 1.25, v: 6.5 },
-    { x: 860, y: 78, s: 0.9, v: 11 },
-    { x: 1120, y: 54, s: 1.1, v: 8 }
-  ];
-
-  const stars = Array.from({ length: 34 }, (_, i) => ({
-    x: (i * 97 + 43) % 1160 + 20,
-    y: (i * 53 + 17) % 135 + 14,
-    phase: i * 0.7,
-    r: (i % 3 === 0) ? 2.4 : 1.5
-  }));
 
   /* =========================================================================
-     5. CANVAS DRAWING HELPERS (Tight-Trimmed PNGs + Spinning Wheel Overlays)
+     7. GBA *HARVEST MOON*-STYLE TILE MAP & BUILDING RENDERER
      ========================================================================= */
   const canvas = document.getElementById('world');
   const ctx = canvas.getContext('2d');
@@ -1168,17 +915,12 @@
     c.closePath();
   }
 
-  // Draws a preloaded PNG cropped to its tight opaque bounds, anchored cleanly at bottom-center
   function drawAnchoredPNG(key, cx, bottomY, maxW, maxH, flipX = false) {
     const img = ASSETS[key];
     const b = ASSET_BOUNDS[key] || { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight };
     const ratio = b.sw / b.sh;
-    let drawW = maxW;
-    let drawH = drawW / ratio;
-    if (drawH > maxH) {
-      drawH = maxH;
-      drawW = drawH * ratio;
-    }
+    let drawW = maxW, drawH = drawW / ratio;
+    if (drawH > maxH) { drawH = maxH; drawW = drawH * ratio; }
     ctx.save();
     ctx.translate(cx, bottomY);
     if (flipX) ctx.scale(-1, 1);
@@ -1187,286 +929,299 @@
     return { w: drawW, h: drawH };
   }
 
-  function getSkyPalette() {
-    switch (state.timeOfDay) {
-      case 'afternoon': return { top: '#8ed1f2', bot: '#fff2d6', hill1: '#95c5a8', hill2: '#7ab192', tint: 'rgba(255, 232, 180, 0.05)' };
-      case 'dusk':      return { top: '#7884ba', bot: '#f5b38c', hill1: '#7e7d9b', hill2: '#636884', tint: 'rgba(242, 138, 86, 0.14)' };
-      case 'evening':   return { top: '#2b3963', bot: '#566494', hill1: '#3d4a6e', hill2: '#2d3757', tint: 'rgba(28, 36, 70, 0.28)' };
-      default:          return { top: '#a7dcf2', bot: '#fff7e2', hill1: '#a2d2b5', hill2: '#84be9d', tint: 'rgba(255, 255, 255, 0)' };
+  // GBA-Style Ground Tiles, 4-Direction Paths, Hedges, Koi Pond & Basketball Court
+  function drawTownGround(t) {
+    // 1. Lush GBA checkered grass tiles (only draw tiles visible inside camera!)
+    const TILE = 64;
+    const startCol = Math.max(0, Math.floor(cam.x / TILE));
+    const endCol = Math.min(Math.ceil(WORLD_W / TILE), Math.ceil((cam.x + VIEW_W) / TILE));
+    const startRow = Math.max(0, Math.floor(cam.y / TILE));
+    const endRow = Math.min(Math.ceil(WORLD_H / TILE), Math.ceil((cam.y + VIEW_H) / TILE));
+
+    for (let r = startRow; r < endRow; r++) {
+      for (let c = startCol; c < endCol; c++) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#a2d488' : '#9acc80';
+        ctx.fillRect(c * TILE, r * TILE, TILE + 1, TILE + 1);
+        // Subtle GBA grass blades & wildflowers
+        const seed = (r * 73 + c * 37) % 19;
+        if (seed === 2) {
+          ctx.fillStyle = '#7fb568';
+          ctx.fillRect(c * TILE + 18, r * TILE + 26, 4, 8);
+          ctx.fillRect(c * TILE + 24, r * TILE + 22, 4, 12);
+        } else if (seed === 11) {
+          ctx.fillStyle = (c % 2 === 0) ? '#fff4cc' : '#f7b2a6';
+          ctx.beginPath();
+          ctx.arc(c * TILE + 40, r * TILE + 36, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
     }
-  }
 
-  function drawSkyAndHills(t) {
-    const pal = getSkyPalette();
-    const grad = ctx.createLinearGradient(0, 0, 0, 290);
-    grad.addColorStop(0, pal.top);
-    grad.addColorStop(1, pal.bot);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 1200, 310);
-
-    if (state.timeOfDay === 'evening' || state.timeOfDay === 'dusk') {
-      const baseAlpha = state.timeOfDay === 'evening' ? 0.9 : 0.35;
-      stars.forEach(s => {
-        const a = baseAlpha * (0.45 + 0.55 * Math.sin(t * 2.4 + s.phase));
-        ctx.fillStyle = `rgba(255, 249, 214, ${a.toFixed(2)})`;
-        ctx.beginPath();
-        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fill();
-      });
-    }
-
-    clouds.forEach(c => {
-      ctx.save();
-      ctx.translate(c.x, c.y);
-      ctx.scale(c.s, c.s);
-      ctx.fillStyle = state.timeOfDay === 'evening' ? 'rgba(180, 195, 235, 0.22)' : 'rgba(255, 252, 242, 0.82)';
-      ctx.beginPath();
-      ctx.arc(0, 0, 22, 0, Math.PI * 2);
-      ctx.arc(24, -6, 26, 0, Math.PI * 2);
-      ctx.arc(52, 0, 20, 0, Math.PI * 2);
+    // 2. Cozy Bordered Cobble Footpaths (4-Direction Loopable GBA Grid!)
+    const drawPathRect = (x, y, w, h) => {
+      ctx.fillStyle = '#cbb996';
+      roundRect(ctx, x - 4, y - 4, w + 8, h + 8, 12);
       ctx.fill();
-      ctx.restore();
-    });
+      ctx.fillStyle = '#ece1c8';
+      roundRect(ctx, x, y, w, h, 9);
+      ctx.fill();
+    };
 
-    ctx.fillStyle = pal.hill1;
-    ctx.beginPath();
-    ctx.moveTo(0, 310);
-    ctx.quadraticCurveTo(180, 155, 420, 240);
-    ctx.quadraticCurveTo(680, 140, 930, 225);
-    ctx.quadraticCurveTo(1090, 165, 1200, 215);
-    ctx.lineTo(1200, 310);
-    ctx.closePath();
-    ctx.fill();
+    // Horizontal paths: North Lane & South Park Loop
+    drawPathRect(CROSS_WEST_X - 36, NORTH_LANE_Y - 34, CROSS_EAST_X - CROSS_WEST_X + 72, 68);
+    drawPathRect(CROSS_WEST_X - 36, SOUTH_PARK_Y - 34, CROSS_EAST_X - CROSS_WEST_X + 72, 68);
 
-    ctx.fillStyle = pal.hill2;
-    ctx.beginPath();
-    ctx.moveTo(0, 310);
-    ctx.quadraticCurveTo(260, 210, 560, 260);
-    ctx.quadraticCurveTo(860, 190, 1200, 255);
-    ctx.lineTo(1200, 310);
-    ctx.closePath();
-    ctx.fill();
-  }
+    // Vertical paths: West Alley, Wide Central Town Plaza, East School-to-Court Lane
+    drawPathRect(CROSS_WEST_X - 36, NORTH_LANE_Y - 34, 72, SOUTH_PARK_Y - NORTH_LANE_Y + 68);
+    drawPathRect(CROSS_CENTER_X - 54, NORTH_LANE_Y - 34, 108, SOUTH_PARK_Y - NORTH_LANE_Y + 68);
+    drawPathRect(CROSS_EAST_X - 36, NORTH_LANE_Y - 34, 72, SOUTH_PARK_Y - NORTH_LANE_Y + 68);
 
-  function drawStreetAndGarden() {
+    // Main Avenue Upper & Lower Sidewalks
     ctx.fillStyle = '#e7ddc7';
-    ctx.fillRect(0, 305, 1200, 113);
+    ctx.fillRect(0, 672, WORLD_W, 68);
+    ctx.fillRect(0, ROAD_BOT_Y, WORLD_W, 68);
+    ctx.fillStyle = '#edd16e'; // Classic HK yellow tactile paving
+    ctx.fillRect(0, ROAD_TOP_Y - 12, WORLD_W, 7);
+    ctx.fillRect(0, ROAD_BOT_Y + 5, WORLD_W, 7);
 
-    ctx.strokeStyle = 'rgba(120, 102, 82, 0.18)';
-    ctx.lineWidth = 2;
-    for (let x = 0; x < 1200; x += 60) {
-      ctx.beginPath();
-      ctx.moveTo(x, 372);
-      ctx.lineTo(x, 418);
-      ctx.stroke();
-    }
-
-    // Yellow HK tactile paving strip
-    ctx.fillStyle = '#edd16e';
-    ctx.fillRect(0, 405, 1200, 8);
-
-    // Asphalt two-lane street
+    // 3. East-West Main Asphalt Road
     ctx.fillStyle = '#6f737d';
-    ctx.fillRect(0, ROAD_TOP_Y, 1200, ROAD_BOT_Y - ROAD_TOP_Y);
-
+    ctx.fillRect(0, ROAD_TOP_Y, WORLD_W, ROAD_BOT_Y - ROAD_TOP_Y);
     ctx.fillStyle = '#c9bfaa';
-    ctx.fillRect(0, ROAD_TOP_Y - 4, 1200, 6);
-    ctx.fillRect(0, ROAD_BOT_Y - 2, 1200, 7);
+    ctx.fillRect(0, ROAD_TOP_Y - 4, WORLD_W, 5);
+    ctx.fillRect(0, ROAD_BOT_Y - 1, WORLD_W, 5);
 
+    // Center dashed lane divider
     ctx.strokeStyle = '#f7e9c4';
     ctx.lineWidth = 3;
-    ctx.setLineDash([22, 18]);
+    ctx.setLineDash([24, 18]);
     ctx.beginPath();
     ctx.moveTo(0, (ROAD_TOP_Y + ROAD_BOT_Y) / 2);
-    ctx.lineTo(1200, (ROAD_TOP_Y + ROAD_BOT_Y) / 2);
+    ctx.lineTo(WORLD_W, (ROAD_TOP_Y + ROAD_BOT_Y) / 2);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    ctx.fillStyle = '#f2c14e';
-    ctx.fillRect(0, ROAD_TOP_Y + 6, 535, 3);
-    ctx.fillRect(640, ROAD_TOP_Y + 6, 560, 3);
-
-    // Vertical Zebra Crossing
+    // 3 Zebra Crossings (West, Center, East)
     ctx.fillStyle = '#fff9ec';
-    for (let y = ROAD_TOP_Y + 10; y < ROAD_BOT_Y - 12; y += 18) {
-      roundRect(ctx, ZEBRA_X - 38, y, 76, 10, 4);
-      ctx.fill();
-    }
+    CROSSINGS_X.forEach(cx => {
+      for (let y = ROAD_TOP_Y + 10; y < ROAD_BOT_Y - 12; y += 18) {
+        roundRect(ctx, cx - 38, y, 76, 10, 4);
+        ctx.fill();
+      }
+    });
 
-    // Foreground Rest Garden
-    ctx.fillStyle = '#a5d490';
-    ctx.fillRect(0, ROAD_BOT_Y + 5, 1200, 700 - ROAD_BOT_Y);
+    // 4. SW Rest Garden Koi Pond (Very Harvest Moon GBA!)
+    ctx.save();
+    ctx.fillStyle = '#cbb894';
+    ctx.beginPath(); ctx.ellipse(930, 1110, 138, 78, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7cc2db';
+    ctx.beginPath(); ctx.ellipse(930, 1110, 124, 66, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#97d4e8';
+    ctx.beginPath(); ctx.ellipse(918, 1102, 86, 40, 0, 0, Math.PI * 2); ctx.fill();
+    // Little swimming koi + lily pads
+    const koiX = 930 + Math.cos(t * 0.9) * 52;
+    const koiY = 1110 + Math.sin(t * 0.9) * 22;
+    ctx.fillStyle = '#f08254';
+    ctx.beginPath(); ctx.ellipse(koiX, koiY, 9, 4.5, Math.atan2(Math.cos(t * 0.9) * 22, -Math.sin(t * 0.9) * 52), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#6eb06b';
+    ctx.beginPath(); ctx.arc(870, 1124, 13, 0.2, Math.PI * 1.85); ctx.fill();
+    ctx.beginPath(); ctx.arc(992, 1086, 11, 0.5, Math.PI * 2.1); ctx.fill();
+    ctx.restore();
 
-    ctx.fillStyle = '#e8dec8';
-    ctx.fillRect(0, ROAD_BOT_Y + 5, 1200, 44);
+    // 5. SE Hong Kong Outdoor Basketball Court (街場)
+    ctx.save();
+    const cx = 1600, cy = 990, cw = 520, ch = 265;
+    // Outer fence border & green tarmac
+    ctx.fillStyle = '#5a8f74';
+    roundRect(ctx, cx - 12, cy - 12, cw + 24, ch + 24, 14); ctx.fill();
+    ctx.fillStyle = '#6da689';
+    roundRect(ctx, cx, cy, cw, ch, 8); ctx.fill();
+    // Inner terracotta court
+    ctx.fillStyle = '#cf7d65';
+    roundRect(ctx, cx + 22, cy + 20, cw - 44, ch - 40, 6); ctx.fill();
+    // White court markings
+    ctx.strokeStyle = '#fff9ec';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(cx + 22, cy + 20, cw - 44, ch - 40);
+    ctx.beginPath();
+    ctx.moveTo(cx + cw / 2, cy + 20);
+    ctx.lineTo(cx + cw / 2, cy + ch - 20);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(cx + cw / 2, cy + ch / 2, 34, 0, Math.PI * 2);
+    ctx.stroke();
+    // Left & Right paint keys + hoops
+    ctx.fillStyle = '#5a8f74';
+    ctx.fillRect(cx + 22, cy + ch / 2 - 42, 76, 84);
+    ctx.fillRect(cx + cw - 98, cy + ch / 2 - 42, 76, 84);
+    ctx.strokeRect(cx + 22, cy + ch / 2 - 42, 76, 84);
+    ctx.strokeRect(cx + cw - 98, cy + ch / 2 - 42, 76, 84);
+    // Hoops
+    ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.moveTo(cx + 12, cy + ch / 2); ctx.lineTo(cx + 34, cy + ch / 2); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(cx + cw - 12, cy + ch / 2); ctx.lineTo(cx + cw - 34, cy + ch / 2); ctx.stroke();
+    ctx.strokeStyle = '#e87a38'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(cx + 41, cy + ch / 2, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(cx + cw - 41, cy + ch / 2, 7, 0, Math.PI * 2); ctx.stroke();
+    ctx.restore();
 
-    const flowerColors = ['#fff5d6', '#f4a498', '#ffd86e', '#c7b8ea'];
-    for (let i = 0; i < 26; i++) {
-      const fx = (i * 137 + 55) % 1140 + 30;
-      const fy = 602 + ((i * 41) % 74);
-      ctx.fillStyle = flowerColors[i % flowerColors.length];
-      ctx.beginPath();
-      ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
-      ctx.fill();
-    }
+    // 6. Central Crossroads GBA-Style HK Street Signpost
+    drawSignpost(CROSS_CENTER_X + 78, MAIN_NORTH_WALK_Y - 12, '↑ School  ↓ Park/Court');
+    drawSignpost(CROSS_CENTER_X - 90, NORTH_LANE_Y + 42, '← Home  → 聖和中學');
   }
 
-  /* ---- Fallback 2D Storybook Buildings (Used only if a PNG is missing) ---- */
-  function drawFallbackBuilding(b) {
-    const w = b.maxW * 0.88;
-    const h = b.maxH * 0.88;
+  function drawSignpost(x, y, text) {
+    ctx.save();
+    ctx.fillStyle = 'rgba(74, 55, 40, 0.16)';
+    ctx.beginPath(); ctx.ellipse(x, y + 2, 16, 5, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#7d5f45';
+    ctx.fillRect(x - 3, y - 34, 6, 34);
+    roundRect(ctx, x - 62, y - 54, 124, 24, 7);
+    ctx.fillStyle = '#4f9478'; ctx.fill();
+    ctx.strokeStyle = '#fff9ec'; ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = '#fff9ec';
+    ctx.font = '800 10.5px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(text, x, y - 38);
+    ctx.restore();
+  }
+
+  /* ---- Built-in Storybook Buildings (New School, Tutor, Stationery, Snacks + Fallbacks) ---- */
+  function drawCustomOrFallbackBuilding(b) {
+    const w = b.maxW * 0.90;
+    const h = b.maxH * 0.90;
     const x = b.x - w / 2;
     const y = b.baseY - h;
     ctx.save();
-    ctx.strokeStyle = '#5a4638';
+    ctx.strokeStyle = '#4f3d30';
     ctx.lineWidth = 3;
 
-    if (b.key === 'tong_lau') {
-      roundRect(ctx, x, y, w, h, 14);
-      ctx.fillStyle = '#d7eadf'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f5ead6';
-      ctx.fillRect(x + 4, b.baseY - 76, w - 8, 74);
+    if (b.key === 'school') {
+      // St. Harmony Secondary School (聖和中學) — Iconic HK Cream/Brick School
+      roundRect(ctx, x, y + 32, w, h - 32, 14);
+      ctx.fillStyle = '#f6ecd8'; ctx.fill(); ctx.stroke();
+      // Brick top trim & central clock gable
+      ctx.fillStyle = '#c86b5e';
+      roundRect(ctx, x - 6, y + 22, w + 12, 24, 8); ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 56, y, 112, 54, 12);
+      ctx.fillStyle = '#f6ecd8'; ctx.fill(); ctx.stroke();
+      // School clock
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(b.x, y + 26, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(b.x, y + 26); ctx.lineTo(b.x, y + 16); ctx.moveTo(b.x, y + 26); ctx.lineTo(b.x + 8, y + 26); ctx.stroke();
+      // School name banner
+      roundRect(ctx, b.x - 98, y + 54, 196, 28, 7);
+      ctx.fillStyle = '#3d5a78'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff9ec';
+      ctx.font = 'bold 14px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('聖和中學 ST. HARMONY', b.x, y + 73);
+      // Classroom windows (2 rows x 4)
       for (let r = 0; r < 2; r++) {
-        for (let c = 0; c < 2; c++) {
-          const wx = x + 20 + c * 78;
-          const wy = y + 34 + r * 72;
-          roundRect(ctx, wx, wy, 60, 46, 6);
-          ctx.fillStyle = state.timeOfDay === 'evening' ? '#ffe194' : '#b7d9e3';
+        for (let c = 0; c < 4; c++) {
+          if (r === 1 && (c === 1 || c === 2)) continue;
+          const wx = x + 24 + c * 88;
+          const wy = y + 96 + r * 62;
+          roundRect(ctx, wx, wy, 64, 42, 6);
+          ctx.fillStyle = state.timeOfDay === 'evening' ? '#ffe39b' : '#b7dce8';
           ctx.fill(); ctx.stroke();
         }
       }
-      roundRect(ctx, b.x - 26, b.baseY - 60, 52, 60, 6);
-      ctx.fillStyle = '#c97865'; ctx.fill(); ctx.stroke();
-    } else if (b.key === 'cafe') {
-      roundRect(ctx, x, y, w, h, 14);
-      ctx.fillStyle = '#eef2e1'; ctx.fill(); ctx.stroke();
-      roundRect(ctx, b.x - 74, y + 16, 148, 34, 8);
-      ctx.fillStyle = '#4e8a71'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff9ec';
-      ctx.font = 'bold 16px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('金華冰室 CAFE', b.x, y + 39);
-      for (let i = 0; i < 8; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#e37762' : '#fff9ec';
-        ctx.fillRect(x + 6 + i * ((w - 12) / 8), y + 60, (w - 12) / 8, 24);
+      // Iron school entrance gate
+      roundRect(ctx, b.x - 52, b.baseY - 76, 104, 76, 8);
+      ctx.fillStyle = '#6f8599'; ctx.fill(); ctx.stroke();
+      for (let gx = b.x - 36; gx <= b.x + 36; gx += 18) {
+        ctx.beginPath(); ctx.moveTo(gx, b.baseY - 74); ctx.lineTo(gx, b.baseY); ctx.stroke();
       }
-      roundRect(ctx, x + 18, y + 96, w - 36, h - 100, 8);
-      ctx.fillStyle = '#fce5b6'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'tutor') {
+      // Star Tutor Centre (星光補習社)
+      roundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = '#e7eff7'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x + 12, y + 14, w - 24, 34, 8);
+      ctx.fillStyle = '#5377ad'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#ffe58f'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('★ 星光補習社 TUTOR', b.x, y + 36);
+      for (let c = 0; c < 2; c++) {
+        roundRect(ctx, x + 20 + c * 92, y + 64, 74, 46, 6);
+        ctx.fillStyle = '#d3e9f5'; ctx.fill(); ctx.stroke();
+      }
+      roundRect(ctx, b.x - 32, b.baseY - 64, 64, 64, 6);
+      ctx.fillStyle = '#f2c15a'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'stationery') {
+      // Stationery & Bookshop (文具店)
+      roundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = '#fbf0d9'; ctx.fill(); ctx.stroke();
+      // Mint striped awning
+      for (let i = 0; i < 6; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#68b392' : '#fff9ec';
+        ctx.fillRect(x + 6 + i * ((w - 12) / 6), y + 48, (w - 12) / 6, 22);
+      }
+      roundRect(ctx, b.x - 66, y + 12, 132, 28, 8);
+      ctx.fillStyle = '#d98a4e'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff9ec'; ctx.font = 'bold 13.5px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('✏️ 陽光文具店', b.x, y + 31);
+      roundRect(ctx, x + 18, y + 80, w - 36, h - 84, 8);
+      ctx.fillStyle = '#fff7e0'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'snacks') {
+      // HK Street Snack & Egg Waffle Stall (街頭小食)
+      roundRect(ctx, x, y + 16, w, h - 16, 14);
+      ctx.fillStyle = '#fae7cf'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 74, y + 4, 148, 30, 8);
+      ctx.fillStyle = '#e0674c'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff5cc'; ctx.font = 'bold 14px sans-serif'; ctx.textAlign = 'center';
+      ctx.fillText('🍢 魚蛋 • 雞蛋仔', b.x, y + 24);
+      roundRect(ctx, x + 18, y + 48, w - 36, 72, 8);
+      ctx.fillStyle = '#ffdfa6'; ctx.fill(); ctx.stroke();
+      // Serving counter
+      roundRect(ctx, x + 12, b.baseY - 42, w - 24, 42, 6);
+      ctx.fillStyle = '#d4824a'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'tong_lau') {
+      roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = '#d7eadf'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 26, b.baseY - 60, 52, 60, 6); ctx.fillStyle = '#c97865'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'cafe') {
+      roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = '#eef2e1'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 74, y + 16, 148, 32, 8); ctx.fillStyle = '#4e8a71'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff9ec'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('金華冰室 CAFE', b.x, y + 37);
     } else if (b.key === 'store_24h') {
-      roundRect(ctx, x, y, w, h, 16);
-      ctx.fillStyle = '#f8f2e4'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f2a452'; ctx.fillRect(x + 4, y + 14, w - 8, 12);
-      ctx.fillStyle = '#e36f5b'; ctx.fillRect(x + 4, y + 26, w - 8, 12);
-      ctx.fillStyle = '#6fb08f'; ctx.fillRect(x + 4, y + 38, w - 8, 12);
-      roundRect(ctx, b.x - 36, y + 12, 72, 36, 10);
-      ctx.fillStyle = '#fff9ec'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e36f5b';
-      ctx.font = '900 20px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('24H', b.x, y + 37);
-      roundRect(ctx, x + 20, y + 66, w - 40, h - 70, 8);
-      ctx.fillStyle = '#d7eef5'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x, y, w, h, 14); ctx.fillStyle = '#f8f2e4'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e36f5b'; ctx.font = '900 20px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('24H', b.x, y + 36);
     } else if (b.key === 'mtr_exit') {
-      roundRect(ctx, x, y, w, h, 18);
-      ctx.fillStyle = '#d4746a'; ctx.fill(); ctx.stroke();
-      roundRect(ctx, x + 16, y + 20, w - 32, 34, 8);
-      ctx.fillStyle = '#2d445c'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#fff';
-      ctx.font = 'bold 15px sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText('MTR 旺角 Exit B', b.x, y + 43);
-      roundRect(ctx, x + 28, y + 64, w - 56, h - 66, 8);
-      ctx.fillStyle = '#f7e4bc'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x, y, w, h, 16); ctx.fillStyle = '#d4746a'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 15px sans-serif'; ctx.textAlign = 'center'; ctx.fillText('MTR 旺角 Exit B', b.x, y + 40);
+    } else if (b.key === 'park_banyan') {
+      ctx.fillStyle = '#8b6a4e'; roundRect(ctx, b.x - 66, b.baseY - 108, 34, 90, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6da86d'; ctx.beginPath(); ctx.arc(b.x - 48, b.baseY - 132, 60, 0, Math.PI * 2); ctx.arc(b.x, b.baseY - 115, 48, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4f8567'; roundRect(ctx, b.x - 4, b.baseY - 56, 98, 28, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#eba152'; ctx.beginPath(); ctx.ellipse(b.x + 42, b.baseY - 52, 18, 10, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
     }
     ctx.restore();
   }
 
-  function drawBuildings() {
-    BUILDINGS.forEach(b => {
-      ctx.fillStyle = 'rgba(74, 55, 40, 0.14)';
-      ctx.beginPath();
-      ctx.ellipse(b.x, b.baseY + 2, b.maxW * 0.44, 10, 0, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (ASSETS[b.key]) {
-        drawAnchoredPNG(b.key, b.x, b.baseY, b.maxW, b.maxH);
-      } else {
-        drawFallbackBuilding(b);
-      }
-
-      if (b.key === 'tong_lau' && (state.timeOfDay === 'dusk' || state.timeOfDay === 'evening')) {
-        ctx.save();
-        const g = ctx.createRadialGradient(b.x - 36, b.baseY - 185, 8, b.x - 36, b.baseY - 185, 70);
-        g.addColorStop(0, 'rgba(255, 224, 130, 0.45)');
-        g.addColorStop(1, 'rgba(255, 224, 130, 0)');
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(b.x - 36, b.baseY - 185, 70, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.restore();
-      }
-    });
-  }
-
-  function drawParkBanyan() {
-    const cx = 315;
-    const baseY = 672;
+  function drawBuilding(b) {
+    // Soft ground shadow
     ctx.fillStyle = 'rgba(74, 55, 40, 0.14)';
     ctx.beginPath();
-    ctx.ellipse(cx, baseY - 6, 132, 14, 0, 0, Math.PI * 2);
+    ctx.ellipse(b.x, b.baseY + 2, b.maxW * 0.44, 11, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (ASSETS.park_banyan) {
-      drawAnchoredPNG('park_banyan', cx, baseY, 325, 225);
+    if (ASSETS[b.key]) {
+      drawAnchoredPNG(b.key, b.x, b.baseY, b.maxW, b.maxH);
     } else {
-      ctx.save();
-      ctx.strokeStyle = '#5a4638';
-      ctx.lineWidth = 3;
-      ctx.fillStyle = '#8b6a4e';
-      roundRect(ctx, cx - 72, baseY - 108, 34, 90, 12); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#6da86d';
-      ctx.beginPath();
-      ctx.arc(cx - 56, baseY - 135, 62, 0, Math.PI * 2);
-      ctx.arc(cx - 104, baseY - 112, 42, 0, Math.PI * 2);
-      ctx.arc(cx - 4, baseY - 118, 46, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#4f8567';
-      roundRect(ctx, cx - 8, baseY - 56, 102, 28, 6); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#eba152';
-      ctx.beginPath();
-      ctx.ellipse(cx + 42, baseY - 52, 18, 11, 0, 0, Math.PI * 2);
-      ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#e87a38';
-      roundRect(ctx, cx + 108, baseY - 58, 30, 44, 10); ctx.fill(); ctx.stroke();
-      ctx.restore();
+      drawCustomOrFallbackBuilding(b);
     }
   }
 
-  // Draws a subtle storybook spinning wheel overlay synced to vehicle speed
+  /* ---- Grounded Vehicles with Speed-Synced Spinning Wheels ---- */
   function drawSpinningWheelOverlay(cx, cy, r, spinAngle, rimColor, solidMode = false) {
     ctx.save();
     ctx.translate(cx, cy);
-
     if (solidMode) {
-      ctx.fillStyle = '#3f3936';
-      ctx.strokeStyle = '#2c2623';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, 0, r, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-
-      ctx.fillStyle = rimColor;
-      ctx.beginPath();
-      ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = '#3f3936'; ctx.strokeStyle = '#2c2623'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = rimColor; ctx.beginPath(); ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2); ctx.fill();
     }
-
-    // Rotating rim & subtle tire tread markers
     ctx.save();
     ctx.rotate(spinAngle);
-
-    // Subtle rotating rubber tread notches
     ctx.strokeStyle = solidMode ? 'rgba(255, 248, 232, 0.22)' : 'rgba(42, 34, 28, 0.34)';
     ctx.lineWidth = Math.max(1.2, r * 0.12);
     for (let i = 0; i < 6; i++) {
@@ -1476,18 +1231,12 @@
       ctx.lineTo(Math.cos(a) * r * 0.90, Math.sin(a) * r * 0.90);
       ctx.stroke();
     }
-
-    // Subtle hubcap ring + 5 spokes / lug dots so rolling is clearly visible
     const hubR = r * 0.56;
     if (!solidMode) {
-      ctx.fillStyle = rimColor;
-      ctx.globalAlpha = 0.42;
-      ctx.beginPath();
-      ctx.arc(0, 0, hubR, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.fillStyle = rimColor; ctx.globalAlpha = 0.42;
+      ctx.beginPath(); ctx.arc(0, 0, hubR, 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
     }
-
     ctx.strokeStyle = 'rgba(74, 55, 40, 0.58)';
     ctx.lineWidth = Math.max(1.1, r * 0.09);
     for (let i = 0; i < 5; i++) {
@@ -1497,119 +1246,59 @@
       ctx.lineTo(Math.cos(a) * hubR * 0.88, Math.sin(a) * hubR * 0.88);
       ctx.stroke();
     }
-
-    // Center hub cap dot
     ctx.fillStyle = 'rgba(74, 55, 40, 0.65)';
-    ctx.beginPath();
-    ctx.arc(0, 0, Math.max(1.8, r * 0.18), 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(0, 0, Math.max(1.8, r * 0.18), 0, Math.PI * 2); ctx.fill();
     ctx.restore();
-
-    // Stationary top highlight arc (light stays on top while wheel spins)
-    ctx.strokeStyle = 'rgba(255, 252, 240, 0.42)';
-    ctx.lineWidth = Math.max(1, r * 0.08);
-    ctx.beginPath();
-    ctx.arc(0, 0, r * 0.52, -Math.PI * 0.82, -Math.PI * 0.25);
-    ctx.stroke();
-
     ctx.restore();
   }
 
   function drawVehicle(v) {
     const hasPNG = Boolean(ASSETS[v.key]);
-    let drawW = v.w;
-    let drawH = v.h;
-
+    let drawW = v.w, drawH = v.h;
     if (hasPNG) {
       const b = ASSET_BOUNDS[v.key];
       const ratio = b.sw / b.sh;
-      drawW = v.w;
-      drawH = drawW / ratio;
-      if (drawH > v.h) {
-        drawH = v.h;
-        drawW = drawH * ratio;
-      }
+      drawW = v.w; drawH = drawW / ratio;
+      if (drawH > v.h) { drawH = v.h; drawW = drawH * ratio; }
     }
 
-    // 1. Grounded chassis shadow + darker tire contact patches right on the asphalt
     ctx.save();
     ctx.translate(v.x, v.y);
     if (v.dir < 0) ctx.scale(-1, 1);
-
-    // Soft under-chassis shadow
     ctx.fillStyle = 'rgba(36, 34, 42, 0.20)';
-    ctx.beginPath();
-    ctx.ellipse(0, 0, drawW * 0.45, 5.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Tight dark contact shadows directly beneath each tire
+    ctx.beginPath(); ctx.ellipse(0, 0, drawW * 0.45, 5.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = 'rgba(28, 26, 32, 0.36)';
     v.wheels.forEach(w => {
-      const wx = -drawW / 2 + w.xNorm * drawW;
-      const wr = w.rNorm * drawH;
-      ctx.beginPath();
-      ctx.ellipse(wx, 0.5, wr * 1.05, 3.2, 0, 0, Math.PI * 2);
-      ctx.fill();
+      const wx = -drawW / 2 + w.xNorm * drawW, wr = w.rNorm * drawH;
+      ctx.beginPath(); ctx.ellipse(wx, 0.5, wr * 1.05, 3.2, 0, 0, Math.PI * 2); ctx.fill();
     });
     ctx.restore();
 
-    // 2. Vehicle body (strictly grounded at v.y — zero floating bounce)
     if (hasPNG) {
       drawAnchoredPNG(v.key, v.x, v.y, v.w, v.h, v.dir < 0);
-
-      // 3. Speed-synced spinning wheel overlays aligned to each PNG tire
       ctx.save();
       ctx.translate(v.x, v.y);
       if (v.dir < 0) ctx.scale(-1, 1);
       v.wheels.forEach(w => {
-        const wx = -drawW / 2 + w.xNorm * drawW;
-        const wy = -w.yFromBottom * drawH;
-        const wr = w.rNorm * drawH;
-        drawSpinningWheelOverlay(wx, wy, wr, v.wheelSpin, w.rimColor, false);
+        drawSpinningWheelOverlay(-drawW / 2 + w.xNorm * drawW, -w.yFromBottom * drawH, w.rNorm * drawH, v.wheelSpin, w.rimColor, false);
       });
       ctx.restore();
     } else {
-      // Fallback storybook vehicle with grounded spinning wheels
       ctx.save();
       ctx.translate(v.x, v.y);
       if (v.dir < 0) ctx.scale(-1, 1);
-      ctx.strokeStyle = '#4a3728';
-      ctx.lineWidth = 3;
+      ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 3;
       if (v.key === 'taxi') {
-        roundRect(ctx, -60, -44, 120, 34, 12);
-        ctx.fillStyle = '#df5b4c'; ctx.fill(); ctx.stroke();
-        roundRect(ctx, -36, -64, 68, 26, 10);
-        ctx.fillStyle = '#e8e5dc'; ctx.fill(); ctx.stroke();
-        roundRect(ctx, -14, -74, 28, 12, 4);
-        ctx.fillStyle = '#fff9ec'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -60, -44, 120, 34, 12); ctx.fillStyle = '#df5b4c'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -36, -64, 68, 26, 10); ctx.fillStyle = '#e8e5dc'; ctx.fill(); ctx.stroke();
         drawSpinningWheelOverlay(-36, -12, 12, v.wheelSpin, '#dfd7c5', true);
         drawSpinningWheelOverlay(38, -12, 12, v.wheelSpin, '#dfd7c5', true);
       } else {
-        roundRect(ctx, -74, -72, 148, 60, 14);
-        ctx.fillStyle = '#f5e7c1'; ctx.fill(); ctx.stroke();
-        roundRect(ctx, -74, -72, 148, 22, 12);
-        ctx.fillStyle = '#4c9c70'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -74, -72, 148, 60, 14); ctx.fillStyle = '#f5e7c1'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -74, -72, 148, 22, 12); ctx.fillStyle = '#4c9c70'; ctx.fill(); ctx.stroke();
         drawSpinningWheelOverlay(-42, -13, 13, v.wheelSpin, '#e2d7b8', true);
         drawSpinningWheelOverlay(46, -13, 13, v.wheelSpin, '#e2d7b8', true);
       }
-      ctx.restore();
-    }
-
-    // 4. Soft headlight cone at dusk / evening
-    if (state.timeOfDay === 'dusk' || state.timeOfDay === 'evening') {
-      ctx.save();
-      ctx.translate(v.x + v.dir * (drawW * 0.48), v.y - drawH * 0.34);
-      const grad = ctx.createLinearGradient(0, 0, v.dir * 95, 0);
-      grad.addColorStop(0, 'rgba(255, 240, 175, 0.42)');
-      grad.addColorStop(1, 'rgba(255, 240, 175, 0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(0, -6);
-      ctx.lineTo(v.dir * 95, -24);
-      ctx.lineTo(v.dir * 95, 24);
-      ctx.lineTo(0, 6);
-      ctx.closePath();
-      ctx.fill();
       ctx.restore();
     }
   }
@@ -1620,21 +1309,13 @@
     ctx.save();
     ctx.translate(n.x, n.y);
     ctx.fillStyle = 'rgba(74, 55, 40, 0.18)';
-    ctx.beginPath();
-    ctx.ellipse(0, 2, 15, 5, 0, 0, Math.PI * 2);
-    ctx.fill();
-
+    ctx.beginPath(); ctx.ellipse(0, 2, 15, 5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.translate(0, bob);
-    ctx.strokeStyle = '#4a3728';
-    ctx.lineWidth = 2.5;
-    roundRect(ctx, -12, -32, 24, 24, 9);
-    ctx.fillStyle = n.shirt; ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#fde2c8';
-    ctx.beginPath(); ctx.arc(0, -44, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = n.hair;
-    ctx.beginPath(); ctx.arc(0, -47, 15, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
-    ctx.fillStyle = '#4a3728';
-    ctx.beginPath(); ctx.arc(-5, -43, 2, 0, Math.PI * 2); ctx.arc(5, -43, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 2.5;
+    roundRect(ctx, -12, -32, 24, 24, 9); ctx.fillStyle = n.shirt; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde2c8'; ctx.beginPath(); ctx.arc(0, -44, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = n.hair; ctx.beginPath(); ctx.arc(0, -47, 15, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4a3728'; ctx.beginPath(); ctx.arc(-5, -43, 2, 0, Math.PI * 2); ctx.arc(5, -43, 2, 0, Math.PI * 2); ctx.fill();
     ctx.restore();
   }
 
@@ -1644,9 +1325,7 @@
     const tilt = chloe.walking ? Math.sin(chloe.walkPhase) * 0.045 : 0;
 
     ctx.fillStyle = 'rgba(74, 55, 40, 0.22)';
-    ctx.beginPath();
-    ctx.ellipse(chloe.x, chloe.y + 2, 18, 5.5, 0, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.ellipse(chloe.x, chloe.y + 2, 18, 5.5, 0, 0, Math.PI * 2); ctx.fill();
 
     if (ASSETS.chloe) {
       ctx.save();
@@ -1658,25 +1337,18 @@
       ctx.save();
       ctx.translate(chloe.x, chloe.y + bob);
       ctx.rotate(tilt);
-      ctx.strokeStyle = '#4a3728';
-      ctx.lineWidth = 2.6;
-      roundRect(ctx, -14, -40, 28, 30, 10);
-      ctx.fillStyle = '#f6ecd6'; ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#4d658a';
-      ctx.beginPath(); ctx.moveTo(-12, -39); ctx.lineTo(0, -28); ctx.lineTo(12, -39); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#fde2c8';
-      ctx.beginPath(); ctx.arc(0, -56, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#5e4538';
-      ctx.beginPath(); ctx.arc(0, -60, 20, Math.PI * 0.92, Math.PI * 2.08); ctx.fill(); ctx.stroke();
-      ctx.fillStyle = '#f2c96b';
-      ctx.fillRect(8, -66, 8, 4);
-      ctx.fillStyle = '#4a3728';
-      ctx.beginPath(); ctx.arc(-6, -54, 2.3, 0, Math.PI * 2); ctx.arc(6, -54, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#4a3728'; ctx.lineWidth = 2.6;
+      roundRect(ctx, -14, -40, 28, 30, 10); ctx.fillStyle = '#f6ecd6'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fde2c8'; ctx.beginPath(); ctx.arc(0, -56, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5e4538'; ctx.beginPath(); ctx.arc(0, -60, 20, Math.PI * 0.92, Math.PI * 2.08); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4a3728'; ctx.beginPath(); ctx.arc(-6, -54, 2.3, 0, Math.PI * 2); ctx.arc(6, -54, 2.3, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
   }
 
-  function drawThoughtBubble(x, y, text, isNeighbor = false) {
+  function drawWorldBubble(wx, wy, text, isNeighbor = false) {
+    const sx = wx - cam.x;
+    const sy = wy - cam.y;
     ctx.save();
     ctx.font = '700 13.5px "Nunito", "Segoe UI", sans-serif';
     const maxWidth = 280;
@@ -1685,101 +1357,124 @@
     let line = '';
     for (const w of words) {
       const test = line ? `${line} ${w}` : w;
-      if (ctx.measureText(test).width > maxWidth) {
-        lines.push(line);
-        line = w;
-      } else {
-        line = test;
-      }
+      if (ctx.measureText(test).width > maxWidth) { lines.push(line); line = w; }
+      else line = test;
     }
     if (line) lines.push(line);
 
-    const padX = 16;
-    const padY = 12;
-    const lineH = 19;
+    const padX = 15, padY = 11, lineH = 19;
     const boxW = Math.min(maxWidth, Math.max(...lines.map(l => ctx.measureText(l).width))) + padX * 2;
     const boxH = lines.length * lineH + padY * 2;
-
-    const bx = clamp(x - boxW / 2, 18, 1200 - boxW - 18);
-    const by = Math.max(82, y - boxH - 22);
+    const bx = clamp(sx - boxW / 2, 16, VIEW_W - boxW - 16);
+    const by = clamp(sy - boxH - 18, 78, VIEW_H - boxH - 20);
 
     ctx.fillStyle = isNeighbor ? '#fffdf6' : '#fff9ec';
     ctx.strokeStyle = isNeighbor ? '#e0cfa9' : '#7ec4a8';
     ctx.lineWidth = 3;
-
-    if (!isNeighbor) {
-      ctx.beginPath(); ctx.arc(x, by + boxH + 14, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.arc(x, by + boxH + 5, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-
     ctx.shadowColor = 'rgba(74, 55, 40, 0.16)';
-    ctx.shadowBlur = 14;
-    ctx.shadowOffsetY = 6;
-    roundRect(ctx, bx, by, boxW, boxH, 20);
+    ctx.shadowBlur = 12;
+    ctx.shadowOffsetY = 5;
+    roundRect(ctx, bx, by, boxW, boxH, 18);
     ctx.fill();
     ctx.shadowColor = 'transparent';
     ctx.stroke();
 
     ctx.fillStyle = '#4a3728';
     ctx.textAlign = 'left';
-    lines.forEach((l, i) => {
-      ctx.fillText(l, bx + padX, by + padY + 14 + i * lineH);
-    });
+    lines.forEach((l, i) => ctx.fillText(l, bx + padX, by + padY + 14 + i * lineH));
     ctx.restore();
   }
 
-  /* ---- Animated Galgame Portrait (Crops chloe.png + Mood Overlays) ---- */
+  /* ---- Mineral-Town-Style Corner Mini-Map ---- */
+  function drawMiniMap() {
+    if (el.dialogueWrap.classList.contains('active')) return;
+    const mw = 196, mh = 113;
+    const mx = VIEW_W - mw - 16;
+    const my = VIEW_H - mh - 16;
+    const sx = mw / WORLD_W;
+    const sy = mh / WORLD_H;
+
+    ctx.save();
+    roundRect(ctx, mx - 5, my - 5, mw + 10, mh + 10, 14);
+    ctx.fillStyle = 'rgba(255, 249, 236, 0.94)';
+    ctx.fill();
+    ctx.strokeStyle = '#d9c59e';
+    ctx.lineWidth = 3;
+    ctx.stroke();
+
+    // Grass base
+    roundRect(ctx, mx, my, mw, mh, 10);
+    ctx.fillStyle = '#a4d48c';
+    ctx.fill();
+
+    // Paths & Main Road
+    ctx.fillStyle = '#ede2c9';
+    ctx.fillRect(mx + CROSS_WEST_X * sx, my + (NORTH_LANE_Y - 26) * sy, (CROSS_EAST_X - CROSS_WEST_X) * sx, 6);
+    ctx.fillRect(mx + CROSS_WEST_X * sx, my + (SOUTH_PARK_Y - 26) * sy, (CROSS_EAST_X - CROSS_WEST_X) * sx, 6);
+    CROSSINGS_X.forEach(cx => {
+      ctx.fillRect(mx + (cx - 26) * sx, my + NORTH_LANE_Y * sy, 5, (SOUTH_PARK_Y - NORTH_LANE_Y) * sy);
+    });
+    ctx.fillStyle = '#6f737d';
+    ctx.fillRect(mx, my + ROAD_TOP_Y * sy, mw, (ROAD_BOT_Y - ROAD_TOP_Y) * sy);
+
+    // Basketball court & pond
+    ctx.fillStyle = '#cf7d65';
+    ctx.fillRect(mx + 1600 * sx, my + 990 * sy, 520 * sx, 265 * sy);
+    ctx.fillStyle = '#7cc2db';
+    ctx.beginPath(); ctx.ellipse(mx + 930 * sx, my + 1110 * sy, 10, 6, 0, 0, Math.PI * 2); ctx.fill();
+
+    // Buildings
+    BUILDINGS.forEach(b => {
+      ctx.fillStyle = b.mapColor;
+      ctx.fillRect(mx + (b.x - b.maxW * 0.4) * sx, my + (b.baseY - 120) * sy, Math.max(8, b.maxW * 0.8 * sx), 10);
+    });
+
+    // Camera Viewport Box
+    ctx.strokeStyle = 'rgba(74, 55, 40, 0.55)';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(mx + cam.x * sx, my + cam.y * sy, VIEW_W * sx, VIEW_H * sy);
+
+    // Chloe Live Marker
+    ctx.fillStyle = '#e85d4a';
+    ctx.strokeStyle = '#fff';
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(mx + chloe.x * sx, my + chloe.y * sy, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    // Compass Label
+    ctx.fillStyle = '#4a3728';
+    ctx.font = '900 9px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('N', mx + mw - 12, my + 13);
+    ctx.restore();
+  }
+
   function drawPortrait(t) {
     pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
-
-    const bgMap = {
-      warm: '#fff1dc', calm: '#e6f5ee', neutral: '#f6efe0',
-      stressed: '#f5e8ef', guarded: '#e5e7f5', sad: '#e2ecf5', tired: '#ebe6f0'
-    };
+    const bgMap = { warm: '#fff1dc', calm: '#e6f5ee', neutral: '#f6efe0', stressed: '#f5e8ef', guarded: '#e5e7f5', sad: '#e2ecf5', tired: '#ebe6f0' };
     pCtx.fillStyle = bgMap[state.chloeMood] || '#f6efe0';
     pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
-
     const breathe = Math.sin(t * 2.5) * 2.2;
-
     if (ASSETS.chloe) {
       const img = ASSETS.chloe;
-      const sx = img.naturalWidth * 0.06;
-      const sy = img.naturalHeight * 0.02;
-      const sw = img.naturalWidth * 0.88;
-      const sh = img.naturalHeight * 0.62;
+      const sx = img.naturalWidth * 0.06, sy = img.naturalHeight * 0.02;
+      const sw = img.naturalWidth * 0.88, sh = img.naturalHeight * 0.62;
       const scale = Math.min(pCanvas.width / sw, pCanvas.height / sh) * 1.04;
-      const dw = sw * scale;
-      const dh = sh * scale;
-      pCtx.drawImage(img, sx, sy, sw, sh, (pCanvas.width - dw) / 2, 10 + breathe, dw, dh);
-    } else {
-      pCtx.save();
-      pCtx.translate(80, 96 + breathe);
-      pCtx.strokeStyle = '#4a3728';
-      pCtx.lineWidth = 3;
-      pCtx.fillStyle = '#f6ecd6';
-      roundRect(pCtx, -40, 22, 80, 62, 22); pCtx.fill(); pCtx.stroke();
-      pCtx.fillStyle = '#fde2c8';
-      pCtx.beginPath(); pCtx.arc(0, -10, 44, 0, Math.PI * 2); pCtx.fill(); pCtx.stroke();
-      pCtx.fillStyle = '#5e4538';
-      pCtx.beginPath(); pCtx.arc(0, -18, 46, Math.PI * 0.9, Math.PI * 2.1); pCtx.fill(); pCtx.stroke();
-      pCtx.fillStyle = '#4a3728';
-      pCtx.beginPath(); pCtx.arc(-15, -8, 4.5, 0, Math.PI * 2); pCtx.arc(15, -8, 4.5, 0, Math.PI * 2); pCtx.fill();
-      pCtx.restore();
+      pCtx.drawImage(img, sx, sy, sw, sh, (pCanvas.width - sw * scale) / 2, 10 + breathe, sw * scale, sh * scale);
     }
-
-    pCtx.save();
     pCtx.font = '22px sans-serif';
-    const floatY = Math.sin(t * 4) * 3;
-    if (state.chloeMood === 'warm') pCtx.fillText('✨', 124, 34 + floatY);
-    else if (state.chloeMood === 'stressed' || state.chloeMood === 'tired') pCtx.fillText('💧', 126, 36 + floatY);
-    else if (state.chloeMood === 'guarded') pCtx.fillText('💢', 124, 34 + floatY);
-    else if (state.chloeMood === 'sad') pCtx.fillText('☁️', 122, 34 + floatY);
-    else if (state.chloeMood === 'calm') pCtx.fillText('🌿', 124, 34 + floatY);
-    pCtx.restore();
+    const fy = Math.sin(t * 4) * 3;
+    if (state.chloeMood === 'warm') pCtx.fillText('✨', 124, 34 + fy);
+    else if (state.chloeMood === 'stressed' || state.chloeMood === 'tired') pCtx.fillText('💧', 126, 36 + fy);
+    else if (state.chloeMood === 'guarded') pCtx.fillText('💢', 124, 34 + fy);
+    else if (state.chloeMood === 'sad') pCtx.fillText('☁️', 122, 34 + fy);
+    else if (state.chloeMood === 'calm') pCtx.fillText('🌿', 124, 34 + fy);
   }
 
   /* =========================================================================
-     6. UI & GAMEPLAY FLOW ENGINE
+     8. UI, STORY ENGINE & GBA FREE-WALK MODE
      ========================================================================= */
   const el = {
     hudDay: document.getElementById('hudDay'),
@@ -1790,6 +1485,9 @@
     valTrust: document.getElementById('valTrust'), barTrust: document.getElementById('barTrust'),
     valGuard: document.getElementById('valGuard'), barGuard: document.getElementById('barGuard'),
     empathyBanner: document.getElementById('empathyBanner'),
+    bannerText: document.getElementById('bannerText'),
+    speedBtn: document.getElementById('speedBtn'),
+    modeBtn: document.getElementById('modeBtn'),
     dialogueWrap: document.getElementById('dialogueWrap'),
     speakerName: document.getElementById('speakerName'),
     dialogueContext: document.getElementById('dialogueContext'),
@@ -1828,7 +1526,6 @@
     clearInterval(typeTimer);
     state.chloeMood = mood || 'neutral';
     updateHUD();
-
     el.speakerName.textContent = speaker;
     el.dialogueContext.textContent = context;
     el.dialogueText.textContent = '';
@@ -1857,42 +1554,31 @@
     });
   }
 
-  function hideDialogue() {
-    el.dialogueWrap.classList.remove('active');
-  }
+  function hideDialogue() { el.dialogueWrap.classList.remove('active'); }
+  function wait(ms) { return new Promise(r => setTimeout(r, ms / state.speedMult)); }
 
-  function wait(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms / state.speedMult));
-  }
-
-  function walkChloePath(stopNames) {
+  function walkChloePath(stopNames, runId) {
     return new Promise(resolve => {
       let i = 0;
       chloe.walking = true;
-
       function step() {
+        if (state.mode !== 'story' || runId !== state.roamRunId) {
+          chloe.walking = false;
+          resolve(false);
+          return;
+        }
         if (i >= stopNames.length) {
           chloe.walking = false;
-          resolve();
+          resolve(true);
           return;
         }
         const target = WAYPOINTS[stopNames[i]];
-        const dx = target.x - chloe.x;
-        const dy = target.y - chloe.y;
+        const dx = target.x - chloe.x, dy = target.y - chloe.y;
         const dist = Math.hypot(dx, dy);
-        const speed = 2.6 * state.speedMult;
-
+        const speed = 3.5 * state.speedMult;
         if (Math.abs(dx) > 1) chloe.facing = dx > 0 ? 1 : -1;
-
-        if (dist <= speed + 1) {
-          chloe.x = target.x;
-          chloe.y = target.y;
-          i++;
-        } else {
-          chloe.x += (dx / dist) * speed;
-          chloe.y += (dy / dist) * speed;
-          chloe.walkPhase += 0.22 * state.speedMult;
-        }
+        if (dist <= speed + 1) { chloe.x = target.x; chloe.y = target.y; i++; }
+        else { chloe.x += (dx / dist) * speed; chloe.y += (dy / dist) * speed; chloe.walkPhase += 0.22 * state.speedMult; }
         requestAnimationFrame(step);
       }
       requestAnimationFrame(step);
@@ -1900,18 +1586,23 @@
   }
 
   function startDay(dayIdx) {
+    state.mode = 'story';
+    state.roamRunId++;
     state.dayIndex = dayIdx;
     state.dayStartStats = { ...state.stats };
     state.phase = 'morning';
     state.timeOfDay = 'morning';
-    chloe.visible = false;
+    state.activeThought = '';
+    chloe.visible = true;
     chloe.x = WAYPOINTS.home.x;
     chloe.y = WAYPOINTS.home.y;
 
     const d = DAYS[dayIdx];
     el.hudDay.textContent = `DAY ${d.day}`;
     el.hudPhase.textContent = `Morning: ${d.title}`;
-    el.hudSub.textContent = 'Home Conversation • Choose how to communicate';
+    el.hudSub.textContent = 'Home (NW Block) • Choose how to respond';
+    el.modeBtn.textContent = '🚶 Free Walk';
+    el.modeBtn.classList.remove('active-mode');
     el.modalBackdrop.classList.remove('active');
     el.empathyBanner.classList.remove('visible');
 
@@ -1934,205 +1625,273 @@
   }
 
   async function runTownRoam(dayData) {
+    const runId = ++state.roamRunId;
     state.phase = 'roam';
     chloe.visible = true;
     el.hudPhase.textContent = 'Full Empathy Window';
-    el.hudSub.textContent = 'Watch how your morning words echo in town • Click neighbors!';
+    el.hudSub.textContent = 'Following Chloe North, South, East & West • Click neighbors!';
+    el.bannerText.textContent = '🫧 Full Empathy Window — Watching Chloe explore town';
+    el.speedBtn.style.display = 'inline-block';
     el.empathyBanner.classList.add('visible');
 
-    const capturedThoughts = [];
-
+    const captured = [];
     for (const stop of dayData.roamStops) {
       state.timeOfDay = stop.time;
-      await walkChloePath(stop.to);
+      const ok = await walkChloePath(stop.to, runId);
+      if (!ok) return;
       state.chloeMood = stop.mood[state.morningStyle] || 'neutral';
       const thought = stop.thought[state.morningStyle];
-      capturedThoughts.push(thought);
+      captured.push(thought);
       state.activeThought = thought;
       Sound.pop();
-      await wait(3600);
+      await wait(3400);
+      if (state.mode !== 'story' || runId !== state.roamRunId) return;
       state.activeThought = '';
-      await wait(350);
+      await wait(250);
     }
 
-    chloe.visible = false;
     el.empathyBanner.classList.remove('visible');
-    startEvening(dayData, capturedThoughts);
+    startEvening(dayData, captured);
   }
 
-  function startEvening(dayData, capturedThoughts) {
+  function startEvening(dayData, captured) {
     state.phase = 'evening';
     state.timeOfDay = 'evening';
     el.hudPhase.textContent = 'Evening Check-In';
-    el.hudSub.textContent = 'Remember what you saw in town—respond to her heart, not just the surface';
+    el.hudSub.textContent = 'Respond to what she carried home today';
 
-    const choices = dayData.eveningChoices(state.morningStyle);
     showDialogue({
       speaker: 'Chloe (凱琳)',
       context: dayData.eveningContext,
       text: dayData.eveningText,
       mood: dayData.eveningMood,
-      choices: choices.map(c => ({
+      choices: dayData.eveningChoices(state.morningStyle).map(c => ({
         ...c,
         onPick: () => {
           state.chloeMood = c.moodAfter;
           applyDelta(c.delta);
           hideDialogue();
-          state.history.push({
-            day: dayData.day,
-            morningStyle: state.morningStyle,
-            eveningStyle: c.style
-          });
-          showEveningJournal(dayData, capturedThoughts[0], c.result);
+          showEveningJournal(dayData, captured[0] || '', c.result);
         }
       }))
     });
   }
 
   function showEveningJournal(dayData, keyThought, eveningResult) {
-    state.phase = 'journal';
-    const dLove = state.stats.love - state.dayStartStats.love;
-    const dResp = state.stats.resp - state.dayStartStats.resp;
-    const dTrust = state.stats.trust - state.dayStartStats.trust;
-    const dGuard = state.stats.guard - state.dayStartStats.guard;
+    const dL = state.stats.love - state.dayStartStats.love;
+    const dR = state.stats.resp - state.dayStartStats.resp;
+    const dT = state.stats.trust - state.dayStartStats.trust;
+    const dG = state.stats.guard - state.dayStartStats.guard;
     const fmt = v => `${v >= 0 ? '+' : ''}${v}`;
+    const isLast = state.dayIndex >= DAYS.length - 1;
 
-    const isLastDay = state.dayIndex >= DAYS.length - 1;
     el.journalCard.innerHTML = `
       <h2 class="journal-title">Day ${dayData.day} Reflection — ${dayData.title}</h2>
-      <p class="journal-sub">How your words at home shaped Chloe's inner voice today</p>
-      <div class="journal-block">
-        <strong>Echo Heard in Town</strong>
-        "${keyThought}"
-      </div>
-      <div class="journal-block">
-        <strong>Evening Turning Point</strong>
-        ${eveningResult}
-      </div>
-      <div class="journal-block">
-        <strong>Parenting Takeaway</strong>
-        ${dayData.lesson}
-      </div>
+      <p class="journal-sub">How your morning words echoed across the neighborhood</p>
+      <div class="journal-block"><strong>Echo Heard in Town</strong>"${keyThought}"</div>
+      <div class="journal-block"><strong>Evening Turning Point</strong>${eveningResult}</div>
+      <div class="journal-block"><strong>Parenting Takeaway</strong>${dayData.lesson}</div>
       <div class="delta-row">
-        <span class="delta-pill">Love ${fmt(dLove)}</span>
-        <span class="delta-pill">Responsibility ${fmt(dResp)}</span>
-        <span class="delta-pill">Trust ${fmt(dTrust)}</span>
-        <span class="delta-pill">Guard ${fmt(dGuard)}</span>
+        <span class="delta-pill">Love ${fmt(dL)}</span>
+        <span class="delta-pill">Resp ${fmt(dR)}</span>
+        <span class="delta-pill">Trust ${fmt(dT)}</span>
+        <span class="delta-pill">Guard ${fmt(dG)}</span>
       </div>
-      <button class="btn-primary" id="nextStepBtn">
-        ${isLastDay ? 'View Parenting Communication Profile →' : `Continue to Day ${dayData.day + 1} →`}
-      </button>
+      <button class="btn-primary" id="nextStepBtn">${isLast ? 'View Communication Profile →' : `Continue to Day ${dayData.day + 1} →`}</button>
     `;
     el.modalBackdrop.classList.add('active');
     document.getElementById('nextStepBtn').onclick = () => {
       Sound.chimeWarm();
-      if (isLastDay) showFinalProfile();
+      if (isLast) showFinalProfile();
       else startDay(state.dayIndex + 1);
     };
   }
 
   function showFinalProfile() {
-    state.phase = 'ending';
     const { love, resp, trust, guard } = state.stats;
-    let profileTitle = 'Steady Harbor Parent';
-    let profileDesc = 'You balanced warmth with clear, respectful boundaries. Chloe feels unconditionally loved while building real ownership over her schedule, emotions, and friendships.';
-
-    if (love >= 65 && resp < 45) {
-      profileTitle = 'Protective Shelter Parent';
-      profileDesc = 'Chloe deeply feels your love, yet stepping in to rescue her from stress made it harder for her to build independent confidence. Next time, try coaching her choices from the sidelines.';
-    } else if (guard >= 55 || trust < 42) {
-      profileTitle = 'High-Pressure Coach';
-      profileDesc = 'Your high standards pushed short-term compliance, but lectures and comparisons raised Chloe\'s emotional guard. Practicing warm curiosity and genuine repair can quickly rebuild trust.';
-    } else if (love >= 68 && resp >= 62 && trust >= 65) {
-      profileTitle = 'Warm Lighthouse Parent';
-      profileDesc = 'Remarkable balance! By honoring the vulnerable teenager beneath her prickly exterior—and apologizing when mornings got tense—you helped Chloe grow both responsible and deeply secure.';
-    }
+    let title = 'Steady Harbor Parent';
+    let desc = 'You balanced warmth with clear, respectful boundaries across every district of Chloe\'s world.';
+    if (love >= 65 && resp < 45) { title = 'Protective Shelter Parent'; desc = 'Chloe feels loved, yet rescuing her from school and social stress slowed her independence.'; }
+    else if (guard >= 55 || trust < 42) { title = 'High-Pressure Coach'; desc = 'Lectures and comparisons raised Chloe\'s guard. Warm curiosity and sincere apologies quickly rebuild trust.'; }
+    else if (love >= 68 && resp >= 62 && trust >= 65) { title = 'Warm Lighthouse Parent'; desc = 'Remarkable balance! By honoring the teenager beneath the surface—and repairing tense mornings—you built lasting trust and autonomy.'; }
 
     el.journalCard.innerHTML = `
       <h2 class="journal-title">Your Communication Profile</h2>
       <p class="journal-sub">3-Day Homebound HK Summary</p>
-      <div class="journal-block">
-        <strong>${profileTitle}</strong>
-        ${profileDesc}
-      </div>
+      <div class="journal-block"><strong>${title}</strong>${desc}</div>
       <div class="delta-row">
-        <span class="delta-pill">❤️ Sense of Love: ${love}/100</span>
-        <span class="delta-pill">🧭 Responsibility: ${resp}/100</span>
-        <span class="delta-pill">🤝 Trust: ${trust}/100</span>
-        <span class="delta-pill">🛡️ Emotional Guard: ${guard}/100</span>
+        <span class="delta-pill">❤️ Love: ${love}</span>
+        <span class="delta-pill">🧭 Resp: ${resp}</span>
+        <span class="delta-pill">🤝 Trust: ${trust}</span>
+        <span class="delta-pill">🛡️ Guard: ${guard}</span>
       </div>
-      <button class="btn-primary" id="replayBtn">Play Again & Try Different Choices</button>
+      <button class="btn-primary" id="replayBtn">Play Again</button>
     `;
     document.getElementById('replayBtn').onclick = () => {
       state.stats = { love: 50, resp: 45, trust: 50, guard: 35 };
-      state.history = [];
       updateHUD();
-      Sound.chimeWarm();
       startDay(0);
     };
   }
 
-  /* =========================================================================
-     7. INTERACTIVE CONTROLS & MAIN ANIMATION LOOP
-     ========================================================================= */
-  document.getElementById('muteBtn').onclick = (e) => {
-    Sound.muted = !Sound.muted;
-    e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊';
-  };
+  /* ---- Toggle GBA Free-Walk Demo Mode ---- */
+  function toggleFreeWalk() {
+    if (state.mode === 'story') {
+      state.mode = 'freewalk';
+      state.roamRunId++;
+      state.timeOfDay = 'morning';
+      state.activeThought = '';
+      hideDialogue();
+      el.modalBackdrop.classList.remove('active');
+      chloe.visible = true;
+      chloe.clickTarget = null;
+      el.hudDay.textContent = 'DEMO';
+      el.hudPhase.textContent = 'GBA Free-Walk Explorer';
+      el.hudSub.textContent = 'Use WASD / Arrows or Click Ground to explore N / S / E / W';
+      el.modeBtn.textContent = '📖 Story Mode';
+      el.modeBtn.classList.add('active-mode');
+      el.bannerText.textContent = '🎮 Free Walk: WASD / Arrow Keys or Click anywhere • Click neighbors to chat!';
+      el.speedBtn.style.display = 'none';
+      el.empathyBanner.classList.add('visible');
+    } else {
+      startDay(state.dayIndex);
+    }
+  }
 
-  document.getElementById('speedBtn').onclick = (e) => {
-    state.speedMult = state.speedMult === 1 ? 2 : 1;
-    e.currentTarget.textContent = `${state.speedMult}x Speed`;
-  };
+  /* =========================================================================
+     9. INPUT & COLLISION (Simple GBA-Style 4-Direction Movement)
+     ========================================================================= */
+  el.modeBtn.onclick = toggleFreeWalk;
+  document.getElementById('muteBtn').onclick = (e) => { Sound.muted = !Sound.muted; e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊'; };
+  el.speedBtn.onclick = () => { state.speedMult = state.speedMult === 1 ? 2 : 1; el.speedBtn.textContent = `${state.speedMult}x Speed`; };
+
+  window.addEventListener('keydown', (e) => {
+    keys[e.key.toLowerCase()] = true;
+    if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(e.key.toLowerCase()) && state.mode === 'freewalk') {
+      e.preventDefault();
+    }
+  });
+  window.addEventListener('keyup', (e) => { keys[e.key.toLowerCase()] = false; });
+
+  function isBlocked(nx, ny) {
+    if (nx < 50 || nx > WORLD_W - 50 || ny < 355 || ny > WORLD_H - 40) return true;
+    // Keep out of building footprints
+    for (const b of BUILDINGS) {
+      if (b.key === 'park_banyan') continue;
+      const halfW = b.maxW * 0.42;
+      if (nx > b.x - halfW && nx < b.x + halfW && ny > b.baseY - 120 && ny < b.baseY + 8) return true;
+    }
+    // Keep out of koi pond water
+    const dx = (nx - 930) / 130, dy = (ny - 1110) / 72;
+    if (dx * dx + dy * dy < 1) return true;
+    return false;
+  }
+
+  function getZoneLabel(x, y) {
+    if (y < 520) return x < 1260 ? 'NW • Residential & Stationery' : 'NE • St. Harmony School & Tutor';
+    if (y < 940) return x < 1260 ? 'Main Ave West • Cafe & 24H Store' : 'Main Ave East • Snacks & MTR Exit B';
+    return x < 1260 ? 'SW • Rest Garden & Koi Pond' : 'SE • Outdoor Basketball Court (街場)';
+  }
 
   canvas.addEventListener('click', (e) => {
     const rect = canvas.getBoundingClientRect();
-    const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
-    const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+    const sx = (e.clientX - rect.left) * (VIEW_W / rect.width);
+    const sy = (e.clientY - rect.top) * (VIEW_H / rect.height);
+    const wx = sx + cam.x;
+    const wy = sy + cam.y;
 
+    // 1. Check clickable neighbors
     for (const n of neighbors) {
-      const hitR = n.isCat ? 48 : 34;
+      const hitR = n.isCat ? 48 : 36;
       const cy = n.isCat ? n.y : n.y - 26;
-      if (Math.hypot(mx - n.x, my - cy) <= hitR) {
+      if (Math.hypot(wx - n.x, wy - cy) <= hitR) {
         const line = n.lines[Math.floor(Math.random() * n.lines.length)];
-        state.neighborBubble = { x: n.x, y: n.y - 46, text: line, timer: 3.4 };
+        state.neighborBubble = { x: n.x, y: n.y - 46, text: line, timer: 3.6 };
         Sound.pop();
         return;
       }
     }
+
+    // 2. Click-to-walk in Free Walk Demo mode
+    if (state.mode === 'freewalk') {
+      chloe.clickTarget = { x: clamp(wx, 60, WORLD_W - 60), y: clamp(wy, 360, WORLD_H - 50) };
+    }
   });
 
+  /* =========================================================================
+     10. MAIN GAME LOOP (Smooth Camera Follow + Y-Sorting + Grounded Traffic)
+     ========================================================================= */
   let lastTime = performance.now();
   function animate(now) {
     const dt = Math.min(0.05, (now - lastTime) / 1000);
     lastTime = now;
     const t = now / 1000;
 
-    clouds.forEach(c => {
-      c.x += c.v * dt;
-      if (c.x > 1280) c.x = -110;
-    });
+    // --- Free Walk 4-Direction Movement ---
+    if (state.mode === 'freewalk') {
+      let vx = 0, vy = 0;
+      if (keys['w'] || keys['arrowup']) vy -= 1;
+      if (keys['s'] || keys['arrowdown']) vy += 1;
+      if (keys['a'] || keys['arrowleft']) vx -= 1;
+      if (keys['d'] || keys['arrowright']) vx += 1;
 
-    // Move vehicles smoothly & sync wheel spin directly to linear distance traveled
-    const chloeCrossing = chloe.visible && Math.abs(chloe.x - ZEBRA_X) < 55 && chloe.y > ROAD_TOP_Y - 26 && chloe.y < ROAD_BOT_Y + 34;
+      if (vx !== 0 || vy !== 0) {
+        chloe.clickTarget = null;
+        const len = Math.hypot(vx, vy);
+        vx /= len; vy /= len;
+      } else if (chloe.clickTarget) {
+        const dx = chloe.clickTarget.x - chloe.x;
+        const dy = chloe.clickTarget.y - chloe.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 6) chloe.clickTarget = null;
+        else { vx = dx / dist; vy = dy / dist; }
+      }
+
+      if (vx !== 0 || vy !== 0) {
+        const move = 250 * dt;
+        const nx = chloe.x + vx * move;
+        const ny = chloe.y + vy * move;
+        if (!isBlocked(nx, chloe.y)) chloe.x = nx;
+        if (!isBlocked(chloe.x, ny)) chloe.y = ny;
+        if (Math.abs(vx) > 0.1) chloe.facing = vx > 0 ? 1 : -1;
+        chloe.walking = true;
+        chloe.walkPhase += 11 * dt;
+      } else {
+        chloe.walking = false;
+      }
+      el.hudPhase.textContent = getZoneLabel(chloe.x, chloe.y);
+    }
+
+    // --- Smooth GBA Camera Follow ---
+    const targetCamX = clamp(chloe.x - VIEW_W / 2, 0, WORLD_W - VIEW_W);
+    const targetCamY = clamp(chloe.y - VIEW_H / 2, 0, WORLD_H - VIEW_H);
+    cam.x += (targetCamX - cam.x) * Math.min(1, dt * 7);
+    cam.y += (targetCamY - cam.y) * Math.min(1, dt * 7);
+
+    // --- Grounded Vehicles Yielding at All 3 Zebra Crossings ---
+    const chloeOnRoad = chloe.visible && chloe.y > ROAD_TOP_Y - 28 && chloe.y < ROAD_BOT_Y + 34;
     vehicles.forEach(v => {
-      const approachingZebra = chloeCrossing && (
-        (v.dir > 0 && v.x < ZEBRA_X - 60 && v.x > ZEBRA_X - 180) ||
-        (v.dir < 0 && v.x > ZEBRA_X + 60 && v.x < ZEBRA_X + 180)
-      );
-      const targetSpeed = approachingZebra ? 0 : v.baseSpeed;
+      let yieldNow = false;
+      if (chloeOnRoad) {
+        for (const cx of CROSSINGS_X) {
+          if (Math.abs(chloe.x - cx) < 62) {
+            if ((v.dir > 0 && v.x < cx - 58 && v.x > cx - 190) || (v.dir < 0 && v.x > cx + 58 && v.x < cx + 190)) {
+              yieldNow = true;
+            }
+          }
+        }
+      }
+      const targetSpeed = yieldNow ? 0 : v.baseSpeed;
       v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 6);
       if (Math.abs(v.speed) < 0.25 && targetSpeed === 0) v.speed = 0;
 
       const stepPx = v.speed * dt;
       v.x += v.dir * stepPx;
+      const wheelR = Math.max(8, v.wheels[0].rNorm * v.h);
+      v.wheelSpin = (v.wheelSpin + stepPx / wheelR) % (Math.PI * 2);
 
-      // Exact rolling math: arc length / wheel radius in pixels
-      const wheelRadiusPx = Math.max(8, v.wheels[0].rNorm * v.h);
-      v.wheelSpin = (v.wheelSpin + stepPx / wheelRadiusPx) % (Math.PI * 2);
-
-      if (v.dir > 0 && v.x > 1340) v.x = -140;
-      if (v.dir < 0 && v.x < -150) v.x = 1350;
+      if (v.dir > 0 && v.x > WORLD_W + 140) v.x = -140;
+      if (v.dir < 0 && v.x < -150) v.x = WORLD_W + 150;
     });
 
     if (state.neighborBubble) {
@@ -2140,33 +1899,42 @@
       if (state.neighborBubble.timer <= 0) state.neighborBubble = null;
     }
 
-    // --- Render Layers (Strict Straight-On 2D Painter Order) ---
-    ctx.clearRect(0, 0, 1200, 700);
-    drawSkyAndHills(t);
-    drawStreetAndGarden();
-    drawBuildings();
+    // --- Render World (Translated by Camera) ---
+    ctx.clearRect(0, 0, VIEW_W, VIEW_H);
+    ctx.save();
+    ctx.translate(-Math.round(cam.x), -Math.round(cam.y));
 
+    drawTownGround(t);
+
+    // Depth-Sort Buildings, Vehicles, Neighbors & Chloe by Ground Y
     const drawables = [];
+    BUILDINGS.forEach(b => drawables.push({ y: b.baseY, draw: () => drawBuilding(b) }));
     neighbors.forEach(n => drawables.push({ y: n.y, draw: () => drawNeighbor(n, t) }));
     vehicles.forEach(v => drawables.push({ y: v.y, draw: () => drawVehicle(v) }));
     if (chloe.visible) drawables.push({ y: chloe.y, draw: () => drawChloeSprite(t) });
-    drawables.push({ y: 660, draw: () => drawParkBanyan() });
 
     drawables.sort((a, b) => a.y - b.y);
-    drawables.forEach(item => item.draw());
+    drawables.forEach(d => d.draw());
 
-    const pal = getSkyPalette();
-    if (pal.tint) {
-      ctx.fillStyle = pal.tint;
-      ctx.fillRect(0, 0, 1200, 700);
+    ctx.restore();
+
+    // Time-of-day cozy tint
+    if (state.timeOfDay === 'dusk') {
+      ctx.fillStyle = 'rgba(242, 140, 88, 0.14)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
+    } else if (state.timeOfDay === 'evening') {
+      ctx.fillStyle = 'rgba(30, 42, 82, 0.30)';
+      ctx.fillRect(0, 0, VIEW_W, VIEW_H);
     }
 
+    // Screen-Space Bubbles & Mineral-Town Mini-Map
     if (state.neighborBubble) {
-      drawThoughtBubble(state.neighborBubble.x, state.neighborBubble.y, state.neighborBubble.text, true);
+      drawWorldBubble(state.neighborBubble.x, state.neighborBubble.y, state.neighborBubble.text, true);
     }
     if (state.activeThought && chloe.visible) {
-      drawThoughtBubble(chloe.x, chloe.y - 98, state.activeThought, false);
+      drawWorldBubble(chloe.x, chloe.y - 96, state.activeThought, false);
     }
+    drawMiniMap();
 
     if (el.dialogueWrap.classList.contains('active')) {
       drawPortrait(t);
@@ -2176,7 +1944,7 @@
   }
 
   /* =========================================================================
-     8. BOOT & AUTOMATIC PRELOAD
+     11. BOOT
      ========================================================================= */
   const loaderOverlay = document.getElementById('loaderOverlay');
   const loaderFill = document.getElementById('loaderFill');
@@ -2187,14 +1955,12 @@
 
   preloadAssets((done, total, key, ok) => {
     loaderFill.style.width = `${Math.round((done / total) * 100)}%`;
-    loaderStatus.textContent = ok
-      ? `Loaded ${key}.png (${done}/${total})`
-      : `Using built-in fallback for ${key} (${done}/${total})`;
+    loaderStatus.textContent = ok ? `Loaded ${key}.png (${done}/${total})` : `Using fallback for ${key} (${done}/${total})`;
   }).then(() => {
     setTimeout(() => {
       loaderOverlay.classList.add('hidden');
       startDay(0);
-    }, 350);
+    }, 300);
   });
 })();
 </script>
