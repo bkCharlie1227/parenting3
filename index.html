@@ -1,0 +1,2202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Homebound HK — Cozy 2D Parenting Story</title>
+<style>
+  :root {
+    --cream: #fff9ec;
+    --cream-deep: #f5ebd4;
+    --ink: #4a3728;
+    --ink-soft: #7b6350;
+    --mint: #7ec4a8;
+    --mint-dark: #4f9478;
+    --coral: #e87a64;
+    --gold: #f0b95b;
+    --sky: #7cb7d9;
+    --lavender: #9c88c4;
+    --shadow: 0 8px 24px rgba(74, 55, 40, 0.16);
+  }
+
+  * { box-sizing: border-box; user-select: none; }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: linear-gradient(180deg, #e7f3ee 0%, #f7efe0 100%);
+    font-family: "Rounded Mplus 1c", "Nunito", "Segoe UI", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  .game-shell {
+    position: relative;
+    width: min(1200px, 100%);
+    aspect-ratio: 1200 / 700;
+    border-radius: 26px;
+    overflow: hidden;
+    background: #cfe8f2;
+    border: 6px solid var(--cream);
+    box-shadow: 0 18px 48px rgba(74, 55, 40, 0.22);
+  }
+
+  canvas#world {
+    width: 100%;
+    height: 100%;
+    display: block;
+    cursor: pointer;
+  }
+
+  /* Top HUD Bar */
+  .hud-top {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    right: 16px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .day-badge {
+    pointer-events: auto;
+    background: rgba(255, 249, 236, 0.94);
+    border: 3px solid #e7d8b9;
+    border-radius: 20px;
+    padding: 8px 16px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .day-pill {
+    background: var(--mint);
+    color: #fff;
+    font-weight: 800;
+    font-size: 13px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    letter-spacing: 0.4px;
+  }
+
+  .phase-text {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .phase-sub {
+    font-size: 12px;
+    color: var(--ink-soft);
+    display: block;
+  }
+
+  .hud-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    pointer-events: auto;
+  }
+
+  .stats-panel {
+    background: rgba(255, 249, 236, 0.94);
+    border: 3px solid #e7d8b9;
+    border-radius: 20px;
+    padding: 8px 14px;
+    box-shadow: var(--shadow);
+    display: grid;
+    grid-template-columns: repeat(4, minmax(84px, 1fr));
+    gap: 10px;
+  }
+
+  .stat-item {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .stat-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    font-weight: 800;
+  }
+
+  .stat-track {
+    height: 7px;
+    border-radius: 999px;
+    background: #eadfc8;
+    overflow: hidden;
+  }
+
+  .stat-fill {
+    height: 100%;
+    border-radius: 999px;
+    transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-icon {
+    background: rgba(255, 249, 236, 0.95);
+    border: 3px solid #e7d8b9;
+    color: var(--ink);
+    border-radius: 16px;
+    padding: 9px 13px;
+    font-size: 14px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: var(--shadow);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+
+  .btn-icon:hover { transform: translateY(-2px); background: #fff; }
+
+  /* Floating Empathy Banner during Roam */
+  .empathy-banner {
+    position: absolute;
+    bottom: 18px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(255, 249, 236, 0.95);
+    border: 3px solid var(--mint);
+    border-radius: 999px;
+    padding: 10px 22px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    z-index: 12;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+
+  .empathy-banner.visible {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .speed-btn {
+    background: var(--mint);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  /* Animal Crossing-Style Galgame Dialogue Overlay */
+  .dialogue-wrap {
+    position: absolute;
+    left: 24px;
+    right: 24px;
+    bottom: 18px;
+    z-index: 20;
+    display: flex;
+    align-items: flex-end;
+    gap: 16px;
+    opacity: 0;
+    transform: translateY(20px);
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .dialogue-wrap.active {
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+  }
+
+  .portrait-card {
+    width: 158px;
+    height: 172px;
+    flex-shrink: 0;
+    background: var(--cream);
+    border: 5px solid #fff;
+    border-radius: 26px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    position: relative;
+  }
+
+  .portrait-card canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .mood-chip {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(74, 55, 40, 0.82);
+    color: #fff9ec;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .dialogue-box {
+    flex: 1;
+    background: var(--cream);
+    border: 5px solid #e6d5b5;
+    border-radius: 28px;
+    padding: 20px 24px 18px;
+    box-shadow: 0 14px 36px rgba(74, 55, 40, 0.24);
+    position: relative;
+  }
+
+  .nametag {
+    position: absolute;
+    top: -18px;
+    left: 24px;
+    background: var(--coral);
+    color: #fff;
+    font-weight: 900;
+    font-size: 14px;
+    padding: 6px 18px;
+    border-radius: 999px;
+    transform: rotate(-1.5deg);
+    box-shadow: 0 4px 10px rgba(232, 122, 100, 0.35);
+    letter-spacing: 0.3px;
+  }
+
+  .dialogue-context {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--mint-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.7px;
+    margin-bottom: 6px;
+  }
+
+  .dialogue-text {
+    font-size: 16px;
+    line-height: 1.5;
+    font-weight: 700;
+    min-height: 52px;
+    margin-bottom: 12px;
+    color: var(--ink);
+  }
+
+  .choices-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .choice-btn {
+    text-align: left;
+    background: #fff;
+    border: 2.5px solid #e2d1b2;
+    border-radius: 16px;
+    padding: 10px 14px;
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  }
+
+  .choice-btn:hover {
+    transform: translateX(4px);
+    border-color: var(--mint-dark);
+    background: #f4fcf8;
+  }
+
+  .choice-tag {
+    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: 900;
+    padding: 3px 9px;
+    border-radius: 999px;
+    color: #fff;
+  }
+
+  .tag-warm { background: var(--mint-dark); }
+  .tag-lecture { background: #c96452; }
+  .tag-rescue { background: #d4963b; }
+  .tag-probe { background: var(--lavender); }
+  .tag-repair { background: #4f8bc9; }
+
+  /* Evening Reflection / Ending Modal */
+  .modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(45, 36, 30, 0.45);
+    backdrop-filter: blur(4px);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+  }
+
+  .modal-backdrop.active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .journal-card {
+    width: min(640px, 100%);
+    background: var(--cream);
+    border: 6px solid #e6d5b5;
+    border-radius: 30px;
+    padding: 26px 30px;
+    box-shadow: 0 20px 50px rgba(45, 36, 30, 0.35);
+    max-height: 92%;
+    overflow-y: auto;
+  }
+
+  .journal-title {
+    margin: 0 0 6px;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+
+  .journal-sub {
+    margin: 0 0 16px;
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    font-weight: 700;
+  }
+
+  .journal-block {
+    background: #fff;
+    border: 2px solid #ece0c7;
+    border-radius: 18px;
+    padding: 13px 16px;
+    margin-bottom: 12px;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  .journal-block strong {
+    display: block;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--mint-dark);
+    margin-bottom: 4px;
+  }
+
+  .delta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 12px 0 18px;
+  }
+
+  .delta-pill {
+    font-size: 12px;
+    font-weight: 800;
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: var(--cream-deep);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: var(--mint-dark);
+    color: #fff;
+    border: none;
+    border-radius: 18px;
+    padding: 13px 20px;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 6px 16px rgba(79, 148, 120, 0.35);
+    transition: transform 0.15s ease, filter 0.15s ease;
+  }
+
+  .btn-primary:hover { transform: translateY(-2px); filter: brightness(1.06); }
+
+  /* Loading Screen */
+  .loader-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, #dff1ec 0%, #fff7e6 100%);
+    z-index: 40;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px;
+    transition: opacity 0.45s ease;
+  }
+
+  .loader-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .loader-title {
+    font-size: 32px;
+    font-weight: 900;
+    margin: 0 0 6px;
+    color: var(--ink);
+  }
+
+  .loader-sub {
+    font-size: 14px;
+    color: var(--ink-soft);
+    font-weight: 700;
+    margin: 0 0 18px;
+  }
+
+  .loader-bar {
+    width: 280px;
+    height: 14px;
+    background: #e9dec7;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 2px solid #fff;
+    margin-bottom: 10px;
+  }
+
+  .loader-fill {
+    width: 0%;
+    height: 100%;
+    background: linear-gradient(90deg, var(--mint), var(--gold));
+    transition: width 0.2s ease;
+  }
+
+  .loader-status {
+    font-size: 12.5px;
+    font-weight: 800;
+    color: var(--ink-soft);
+  }
+
+  /* Stat Float Toast */
+  .toast-layer {
+    position: absolute;
+    top: 76px;
+    right: 22px;
+    z-index: 25;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    pointer-events: none;
+  }
+
+  .stat-toast {
+    background: rgba(255, 249, 236, 0.96);
+    border: 2px solid var(--gold);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
+    font-weight: 900;
+    box-shadow: var(--shadow);
+    animation: toastPop 2.2s ease forwards;
+  }
+
+  @keyframes toastPop {
+    0% { opacity: 0; transform: translateY(8px) scale(0.95); }
+    15% { opacity: 1; transform: translateY(0) scale(1); }
+    80% { opacity: 1; transform: translateY(-4px); }
+    100% { opacity: 0; transform: translateY(-14px); }
+  }
+
+  @media (max-width: 820px) {
+    .stats-panel { grid-template-columns: repeat(2, 82px); gap: 6px; }
+    .portrait-card { display: none; }
+    .dialogue-text { font-size: 14px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="game-shell">
+  <canvas id="world" width="1200" height="700"></canvas>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <div class="day-badge">
+      <span class="day-pill" id="hudDay">DAY 1</span>
+      <div>
+        <span class="phase-text" id="hudPhase">Morning at Home</span>
+        <span class="phase-sub" id="hudSub">3/F Tong Lau Flat • Click neighbors while Chloe walks!</span>
+      </div>
+    </div>
+
+    <div class="hud-right">
+      <div class="stats-panel">
+        <div class="stat-item">
+          <div class="stat-head"><span>Love</span><span id="valLove">50</span></div>
+          <div class="stat-track"><div class="stat-fill" id="barLove" style="width:50%; background:#e87a64;"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head"><span>Resp.</span><span id="valResp">45</span></div>
+          <div class="stat-track"><div class="stat-fill" id="barResp" style="width:45%; background:#5ea88a;"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head"><span>Trust</span><span id="valTrust">50</span></div>
+          <div class="stat-track"><div class="stat-fill" id="barTrust" style="width:50%; background:#5f9fd4;"></div></div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-head"><span>Guard</span><span id="valGuard">35</span></div>
+          <div class="stat-track"><div class="stat-fill" id="barGuard" style="width:35%; background:#9c88c4;"></div></div>
+        </div>
+      </div>
+      <button class="btn-icon" id="muteBtn" title="Toggle cozy chimes">🔊</button>
+    </div>
+  </div>
+
+  <div class="toast-layer" id="toastLayer"></div>
+
+  <!-- Empathy Window Status Pill -->
+  <div class="empathy-banner" id="empathyBanner">
+    <span>🫧 Full Empathy Window Active — Watching Chloe's inner voice in town</span>
+    <button class="speed-btn" id="speedBtn">1x Speed</button>
+  </div>
+
+  <!-- Galgame Dialogue Overlay -->
+  <div class="dialogue-wrap" id="dialogueWrap">
+    <div class="portrait-card">
+      <canvas id="portraitCanvas" width="160" height="174"></canvas>
+      <span class="mood-chip" id="moodChip">Neutral</span>
+    </div>
+    <div class="dialogue-box">
+      <div class="nametag" id="speakerName">Chloe (凱琳)</div>
+      <div class="dialogue-context" id="dialogueContext">Morning • Kitchen</div>
+      <div class="dialogue-text" id="dialogueText"></div>
+      <div class="choices-list" id="choicesList"></div>
+    </div>
+  </div>
+
+  <!-- Evening Reflection / Final Profile Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="journal-card" id="journalCard"></div>
+  </div>
+
+  <!-- Preload Screen -->
+  <div class="loader-overlay" id="loaderOverlay">
+    <h1 class="loader-title">Homebound HK</h1>
+    <p class="loader-sub">A Cozy Hong Kong Parenting Story • Preloading Neighborhood Art</p>
+    <div class="loader-bar"><div class="loader-fill" id="loaderFill"></div></div>
+    <div class="loader-status" id="loaderStatus">Preparing ./assets/...</div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  /* =========================================================================
+     1. ASSET MANIFEST — Preloads your 8 PNGs automatically from ./assets/
+        Auto-detects transparent borders when hosted online (GitHub Pages) and
+        falls back to calibrated default bounds when opened locally (file://).
+     ========================================================================= */
+  const ASSET_MANIFEST = {
+    tong_lau:    './assets/tong_lau.png',
+    cafe:        './assets/cafe.png',
+    store_24h:   './assets/store_24h.png',
+    mtr_exit:    './assets/mtr_exit.png',
+    taxi:        './assets/taxi.png',
+    minibus:     './assets/minibus.png',
+    chloe:       './assets/chloe.png',
+    park_banyan: './assets/park_banyan.png'
+  };
+
+  // Fallback tight crop boxes (normalized 0..1) used when file:// blocks pixel scanning
+  const DEFAULT_TRIM_BOXES = {
+    tong_lau:    { x: 0.14, y: 0.04, w: 0.72, h: 0.90 },
+    cafe:        { x: 0.13, y: 0.04, w: 0.74, h: 0.91 },
+    store_24h:   { x: 0.07, y: 0.07, w: 0.86, h: 0.89 },
+    mtr_exit:    { x: 0.09, y: 0.15, w: 0.82, h: 0.72 },
+    taxi:        { x: 0.07, y: 0.19, w: 0.86, h: 0.63 },
+    minibus:     { x: 0.10, y: 0.19, w: 0.80, h: 0.65 },
+    chloe:       { x: 0.20, y: 0.08, w: 0.60, h: 0.87 },
+    park_banyan: { x: 0.06, y: 0.05, w: 0.88, h: 0.90 }
+  };
+
+  const ASSETS = {};
+  const ASSET_BOUNDS = {};
+
+  function computeTrimBox(img, key) {
+    const fallback = DEFAULT_TRIM_BOXES[key] || { x: 0, y: 0, w: 1, h: 1 };
+    const iw = img.naturalWidth;
+    const ih = img.naturalHeight;
+    if (!iw || !ih) return { sx: 0, sy: 0, sw: iw || 1, sh: ih || 1 };
+
+    // Try exact pixel-alpha scan (works on GitHub Pages / http servers)
+    try {
+      const scanScale = Math.min(1, 256 / Math.max(iw, ih));
+      const sw = Math.max(1, Math.round(iw * scanScale));
+      const sh = Math.max(1, Math.round(ih * scanScale));
+      const off = document.createElement('canvas');
+      off.width = sw;
+      off.height = sh;
+      const octx = off.getContext('2d', { willReadFrequently: true });
+      octx.drawImage(img, 0, 0, sw, sh);
+      const data = octx.getImageData(0, 0, sw, sh).data;
+
+      let minX = sw, minY = sh, maxX = -1, maxY = -1;
+      for (let y = 0; y < sh; y++) {
+        for (let x = 0; x < sw; x++) {
+          if (data[(y * sw + x) * 4 + 3] > 24) {
+            if (x < minX) minX = x;
+            if (x > maxX) maxX = x;
+            if (y < minY) minY = y;
+            if (y > maxY) maxY = y;
+          }
+        }
+      }
+      if (maxX > minX && maxY > minY) {
+        return {
+          sx: Math.floor((minX / sw) * iw),
+          sy: Math.floor((minY / sh) * ih),
+          sw: Math.ceil(((maxX - minX + 1) / sw) * iw),
+          sh: Math.ceil(((maxY - minY + 1) / sh) * ih)
+        };
+      }
+    } catch (_) {
+      // Safe fallback when opened locally via file://
+    }
+
+    return {
+      sx: Math.round(fallback.x * iw),
+      sy: Math.round(fallback.y * ih),
+      sw: Math.round(fallback.w * iw),
+      sh: Math.round(fallback.h * ih)
+    };
+  }
+
+  function preloadAssets(onProgress) {
+    const entries = Object.entries(ASSET_MANIFEST);
+    let done = 0;
+    let loadedCount = 0;
+
+    return Promise.all(entries.map(([key, src]) => new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        ASSETS[key] = img;
+        ASSET_BOUNDS[key] = computeTrimBox(img, key);
+        loadedCount++;
+        done++;
+        onProgress(done, entries.length, key, true);
+        resolve();
+      };
+      img.onerror = () => {
+        ASSETS[key] = null;
+        ASSET_BOUNDS[key] = null;
+        done++;
+        onProgress(done, entries.length, key, false);
+        resolve();
+      };
+      img.src = src;
+    }))).then(() => {
+      console.info(`[Homebound HK] Preloaded ${loadedCount}/${entries.length} PNG assets from ./assets/.`);
+      return loadedCount;
+    });
+  }
+
+  /* =========================================================================
+     2. COZY WEB AUDIO CHIMES (Soft Marimba / Kalimba Notes)
+     ========================================================================= */
+  const Sound = {
+    ctx: null,
+    muted: false,
+    ensure() {
+      if (this.muted) return null;
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    note(freq, duration = 0.14, volume = 0.06, delay = 0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(volume, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    },
+    chimeWarm() { this.note(523.25, 0.16, 0.06, 0); this.note(659.25, 0.18, 0.06, 0.08); this.note(783.99, 0.24, 0.06, 0.16); },
+    chimeSoft() { this.note(440, 0.14, 0.05, 0); this.note(523.25, 0.18, 0.05, 0.07); },
+    chimeTense() { this.note(349.23, 0.16, 0.05, 0); this.note(311.13, 0.2, 0.05, 0.09); },
+    pop() { this.note(620, 0.08, 0.04, 0); }
+  };
+
+  /* =========================================================================
+     3. GAME STATE & 3-DAY PARENTING SCENARIOS
+     ========================================================================= */
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  const state = {
+    dayIndex: 0,
+    phase: 'morning',
+    timeOfDay: 'morning',
+    stats: { love: 50, resp: 45, trust: 50, guard: 35 },
+    dayStartStats: { love: 50, resp: 45, trust: 50, guard: 35 },
+    morningStyle: 'warm',
+    history: [],
+    chloeMood: 'neutral',
+    speedMult: 1,
+    activeThought: '',
+    neighborBubble: null
+  };
+
+  // Straight-on 2D Neighborhood Landmarks (Logical Canvas: 1200 x 700)
+  const SIDEWALK_TOP_Y = 398;
+  const ROAD_TOP_Y = 418;
+  const ROAD_BOT_Y = 532;
+  const ZEBRA_X = 588;
+  const PARK_WALK_Y = 562;
+
+  const BUILDINGS = [
+    { key: 'tong_lau',  label: 'Home (3/F Tong Lau)', x: 162,  baseY: 384, maxW: 215, maxH: 305 },
+    { key: 'cafe',      label: '金華冰室 Cafe',         x: 440,  baseY: 384, maxW: 255, maxH: 225 },
+    { key: 'store_24h', label: '24H Corner Store',    x: 745,  baseY: 384, maxW: 245, maxH: 205 },
+    { key: 'mtr_exit',  label: 'MTR 旺角 Exit B',      x: 1038, baseY: 384, maxW: 240, maxH: 195 }
+  ];
+
+  const WAYPOINTS = {
+    home:     { x: 162,     y: SIDEWALK_TOP_Y },
+    cafe:     { x: 440,     y: SIDEWALK_TOP_Y },
+    crossTop: { x: ZEBRA_X, y: SIDEWALK_TOP_Y },
+    crossBot: { x: ZEBRA_X, y: PARK_WALK_Y },
+    park:     { x: 325,     y: PARK_WALK_Y },
+    store:    { x: 745,     y: SIDEWALK_TOP_Y },
+    mtr:      { x: 1038,    y: SIDEWALK_TOP_Y }
+  };
+
+  const DAYS = [
+    {
+      day: 1,
+      title: 'The Morning Rush',
+      morningContext: 'Day 1 • 7:40 AM • 3/F Kitchen',
+      morningMood: 'stressed',
+      morningText: "Ugh, my alarm didn't ring! I'm going to miss the 7:50 minibus... Sorry, I left my breakfast bowl in the sink again!",
+      morningChoices: [
+        {
+          style: 'warm', tag: 'Warm Boundary', tagClass: 'tag-warm',
+          label: "Rough start! Grab a bun for the road, and let's wash up together before dinner tonight.",
+          delta: { love: 10, resp: 9, trust: 8, guard: -7 },
+          moodAfter: 'warm'
+        },
+        {
+          style: 'lecture', tag: 'Lecture', tagClass: 'tag-lecture',
+          label: "You're always disorganized. If you can't manage a bowl, how will you survive DSE?",
+          delta: { love: -11, resp: 3, trust: -10, guard: 14 },
+          moodAfter: 'guarded'
+        },
+        {
+          style: 'rescue', tag: 'Over-Rescue', tagClass: 'tag-rescue',
+          label: "Just run! Don't worry about a thing—I'll wash the dishes and tidy your desk for you.",
+          delta: { love: 6, resp: -10, trust: 2, guard: 0 },
+          moodAfter: 'neutral'
+        }
+      ],
+      roamStops: [
+        {
+          to: ['cafe'],
+          time: 'morning',
+          mood: { warm: 'calm', lecture: 'sad', rescue: 'neutral' },
+          thought: {
+            warm: "Kelvin wants to skip homeroom for milk tea... I'll grab a takeaway bun and still make it on time.",
+            lecture: "Spilled water on my sleeve at the cafe. Mom's right—I mess up even tiny things.",
+            rescue: "Oops, forgot my gym shirt. Whatever, Mom always notices and sorts it out anyway."
+          }
+        },
+        {
+          to: ['mtr'],
+          time: 'afternoon',
+          mood: { warm: 'stressed', lecture: 'sad', rescue: 'stressed' },
+          thought: {
+            warm: "Octopus card declined at the MTR gate! Embarrassing... breathe. I'll top it up calmly and keep track next week.",
+            lecture: "Octopus card beeped red in front of my whole class! I am NOT telling Mom—I can't handle another lecture.",
+            rescue: "Zero balance at the MTR gate?! Ugh, why didn't Mom remind me to top it up last night?"
+          }
+        },
+        {
+          to: ['home'],
+          time: 'dusk',
+          mood: { warm: 'tired', lecture: 'guarded', rescue: 'tired' },
+          thought: {
+            warm: "Long day... at least home doesn't feel like a courtroom.",
+            lecture: "Already bracing for the interrogation when I open the door.",
+            rescue: "I'm exhausted. Hopefully dinner's ready so I can crash."
+          }
+        }
+      ],
+      eveningContext: 'Day 1 • 7:15 PM • Front Door (Mask vs. Reality)',
+      eveningMood: 'guarded',
+      eveningText: "She kicks off her loafers loudly. \"Why are there always bags in the hallway?! Seriously, leave me alone—my day was FINE!\"",
+      eveningChoices: (morningStyle) => {
+        const base = [
+          {
+            style: 'warm', tag: 'Empathy + Boundary', tagClass: 'tag-warm',
+            label: "Sounds like today drained you. I'm not okay with being snapped at, so let's take a breath—soup's warm when you're ready.",
+            delta: { love: 12, resp: 8, trust: 11, guard: -12 },
+            moodAfter: 'warm',
+            result: "Chloe freezes by her bedroom door, lets out a shaky sigh, and quietly lines up her shoes. Ten minutes later, she comes out for soup and washes her morning bowl."
+          },
+          {
+            style: 'probe', tag: 'Interrogate', tagClass: 'tag-probe',
+            label: "Did something happen at the MTR with your classmates? Tell me right now what's wrong.",
+            delta: { love: -2, resp: 0, trust: -8, guard: 11 },
+            moodAfter: 'guarded',
+            result: "\"Why are you always investigating me?!\" Feeling cornered, Chloe retreats behind a locked bedroom door."
+          },
+          {
+            style: 'lecture', tag: 'React to Surface', tagClass: 'tag-lecture',
+            label: "Don't take that tone with me! Pick up your shoes and wash your sink dishes this instant.",
+            delta: { love: -10, resp: 2, trust: -12, guard: 16 },
+            moodAfter: 'guarded',
+            result: "The hallway turns icy. Chloe washes the bowl stiffly in silence and eats dinner in her room."
+          }
+        ];
+        if (morningStyle === 'lecture') {
+          base.unshift({
+            style: 'repair', tag: 'Repair & Apologize', tagClass: 'tag-repair',
+            label: "Hey—I was too harsh about the dishes this morning. I'm sorry. Take a breather; I'm here whenever you want to talk.",
+            delta: { love: 15, resp: 7, trust: 15, guard: -16 },
+            moodAfter: 'warm',
+            result: "Chloe blinks in surprise—her shoulders drop instantly. \"...Thanks. My Octopus card failed at the gate today and I felt so dumb.\" Modeling apology opens the door."
+          });
+        }
+        return base;
+      },
+      lesson: "Teens often wear a prickly mask at home after feeling embarrassed in public. Holding a calm boundary without matching their heat teaches both respect and emotional safety."
+    },
+    {
+      day: 2,
+      title: 'The Mock Exam Weight',
+      morningContext: 'Day 2 • 7:55 AM • Dining Table',
+      morningMood: 'tired',
+      morningText: "Chloe stares at her half-eaten toast, dark circles under her eyes. \"We get our Math mock scores back today. I studied till 1 AM and I still blanked out.\"",
+      morningChoices: [
+        {
+          style: 'warm', tag: 'Validate Effort', tagClass: 'tag-warm',
+          label: "I saw how hard you worked. One mock paper doesn't define you—tonight we can look at a saner sleep schedule together.",
+          delta: { love: 11, resp: 8, trust: 10, guard: -8 },
+          moodAfter: 'calm'
+        },
+        {
+          style: 'lecture', tag: 'Pressure & Compare', tagClass: 'tag-lecture',
+          label: "Blanking out means you didn't drill enough past papers. Auntie Mei's nephew studies till 2 AM every night.",
+          delta: { love: -12, resp: 2, trust: -11, guard: 15 },
+          moodAfter: 'sad'
+        },
+        {
+          style: 'rescue', tag: 'Dismiss Stress', tagClass: 'tag-rescue',
+          label: "Don't stress! If you feel tired, I can write you a sick note to skip the afternoon classes.",
+          delta: { love: 5, resp: -11, trust: 1, guard: 0 },
+          moodAfter: 'neutral'
+        }
+      ],
+      roamStops: [
+        {
+          to: ['store'],
+          time: 'afternoon',
+          mood: { warm: 'calm', lecture: 'sad', rescue: 'stressed' },
+          thought: {
+            warm: "Got 64% on the mock... stings, but not the end of the world. Grabbing lemon tea and reviewing the geometry errors.",
+            lecture: "64%. Auntie Mei's nephew probably got 95%. Maybe I should hide this paper at the bottom of my bag.",
+            rescue: "64%... I kind of wish I'd stayed home today. Looking at these red marks makes me want to run away."
+          }
+        },
+        {
+          to: ['crossTop', 'crossBot', 'park'],
+          time: 'dusk',
+          mood: { warm: 'warm', lecture: 'sad', rescue: 'tired' },
+          thought: {
+            warm: "The ginger cat under the banyan tree is so chill. Okay—one step at a time, and I'm sleeping by 11 PM tonight.",
+            lecture: "Sitting by the banyan tree so I can delay going home for ten more minutes...",
+            rescue: "Maybe I'll just pet the cat and ask Mom to handle my tutor reschedule."
+          }
+        },
+        {
+          to: ['crossBot', 'crossTop', 'home'],
+          time: 'dusk',
+          mood: { warm: 'calm', lecture: 'guarded', rescue: 'tired' },
+          thought: {
+            warm: "Going to show Mom the paper and plan my revision week.",
+            lecture: "Hide the paper in my math folder. Smile and say 'nothing much happened'.",
+            rescue: "Too tired to plan anything tonight."
+          }
+        }
+      ],
+      eveningContext: 'Day 2 • 7:45 PM • Living Room Table',
+      eveningMood: 'stressed',
+      eveningText: "Chloe zips her backpack tightly and avoids eye contact. \"Oh, school? Just normal classes. I'm going to my room to... organize notes.\"",
+      eveningChoices: (morningStyle) => {
+        const base = [
+          {
+            style: 'warm', tag: 'Curiosity + Trust', tagClass: 'tag-warm',
+            label: "I cut some orange slices for us. No pressure to share scores right now—just know I'm on your team whether it was a win or a bruise.",
+            delta: { love: 12, resp: 9, trust: 12, guard: -11 },
+            moodAfter: 'warm',
+            result: "Chloe hesitates, then pulls the 64% paper from her bag. \"I messed up Section B... can you quiz me on the formulas after dinner so I sleep earlier?\""
+          },
+          {
+            style: 'lecture', tag: 'Demand Results', tagClass: 'tag-lecture',
+            label: "Show me the math mock paper right now. If you're hiding it, it must be awful.",
+            delta: { love: -11, resp: 1, trust: -13, guard: 16 },
+            moodAfter: 'guarded',
+            result: "Chloe drops the paper onto the table with trembling hands. \"Here. Be disappointed.\" Trust takes a heavy hit."
+          },
+          {
+            style: 'rescue', tag: 'Over-Fix', tagClass: 'tag-rescue',
+            label: "Forget studying tonight! I'll email your teacher to ask for easier homework this week.",
+            delta: { love: 4, resp: -10, trust: -2, guard: 2 },
+            moodAfter: 'stressed',
+            result: "\"Mom, please don't email my teacher—that's so embarrassing!\" Taking over robs her of ownership."
+          }
+        ];
+        if (morningStyle === 'lecture') {
+          base.unshift({
+            style: 'repair', tag: 'Repair Comparison', tagClass: 'tag-repair',
+            label: "I shouldn't have compared you to Auntie Mei's nephew this morning—that wasn't fair. How are *you* feeling after today?",
+            delta: { love: 14, resp: 8, trust: 14, guard: -15 },
+            moodAfter: 'warm',
+            result: "Chloe exhales a long breath she'd been holding all day. \"Honestly? Scared I'll let you down. I got 64%, but I figured out why.\""
+          });
+        }
+        return base;
+      },
+      lesson: "Comparisons breed secrecy, while rescuing blocks growth. Separating a teen's worth from their grades invites honest problem-solving."
+    },
+    {
+      day: 3,
+      title: 'Finding Her Own Voice',
+      morningContext: 'Day 3 • 8:05 AM • Apartment Doorway',
+      morningMood: 'stressed',
+      morningText: "Chloe is juggling poster tubes. \"My groupmate dumped his whole presentation part on me last night, and now he wants me to skip dinner to finish it at the cafe!\"",
+      morningChoices: [
+        {
+          style: 'warm', tag: 'Coach Autonomy', tagClass: 'tag-warm',
+          label: "That's unfair of him. What boundary feels right to tell him today? Let's brainstorm a message—you make the final call.",
+          delta: { love: 10, resp: 12, trust: 10, guard: -8 },
+          moodAfter: 'warm'
+        },
+        {
+          style: 'rescue', tag: 'Step In & Control', tagClass: 'tag-rescue',
+          label: "Give me his mom's WhatsApp number—I'll message her right now and finish half the slides for you.",
+          delta: { love: 4, resp: -12, trust: -5, guard: 6 },
+          moodAfter: 'guarded'
+        },
+        {
+          style: 'lecture', tag: 'Blame & Dismiss', tagClass: 'tag-lecture',
+          label: "You let people walk all over you because you're too soft. Just deal with it and don't complain.",
+          delta: { love: -10, resp: 2, trust: -11, guard: 14 },
+          moodAfter: 'sad'
+        }
+      ],
+      roamStops: [
+        {
+          to: ['cafe'],
+          time: 'afternoon',
+          mood: { warm: 'warm', lecture: 'sad', rescue: 'stressed' },
+          thought: {
+            warm: "Just told Kelvin calmly: 'I'll finish my section by 5 PM, and you need to handle yours.' Wait... he actually agreed!",
+            lecture: "I couldn't speak up at the cafe. Now I'm stuck doing both halves and feeling invisible.",
+            rescue: "Hope Mom didn't actually text his mom... I feel like a little kid."
+          }
+        },
+        {
+          to: ['mtr'],
+          time: 'afternoon',
+          mood: { warm: 'warm', lecture: 'tired', rescue: 'guarded' },
+          thought: {
+            warm: "Checked my Octopus card *before* the gate—plenty of balance! Feeling weirdly grown up today.",
+            lecture: "My shoulders ache. Just want this week to be over.",
+            rescue: "I need to learn to handle my own friends without Mom taking over."
+          }
+        },
+        {
+          to: ['crossTop', 'crossBot', 'park', 'crossBot', 'crossTop', 'home'],
+          time: 'dusk',
+          mood: { warm: 'warm', lecture: 'tired', rescue: 'neutral' },
+          thought: {
+            warm: "Bought two warm egg tarts from 金華冰室 to share with Mom tonight!",
+            lecture: "Walking slow... wondering if I should even bring up the project.",
+            rescue: "Going home to talk things out."
+          }
+        }
+      ],
+      eveningContext: 'Day 3 • 7:20 PM • Cozy Living Room',
+      eveningMood: 'calm',
+      eveningText: "Evening breeze drifts past the iron window grilles. Chloe sets her backpack neatly by the wall and looks over at you.",
+      eveningChoices: () => [
+        {
+          style: 'warm', tag: 'Celebrate Growth', tagClass: 'tag-warm',
+          label: "I'm proud of how you're learning to navigate hard days—not just getting things right, but speaking up with kindness. Want to share tea?",
+          delta: { love: 14, resp: 11, trust: 13, guard: -12 },
+          moodAfter: 'warm',
+          result: "Chloe smiles brightly and opens a warm paper box of golden egg tarts. \"Saved the flaky one for you. Thanks for trusting me to figure things out.\""
+        },
+        {
+          style: 'lecture', tag: 'Keep Pushing', tagClass: 'tag-lecture',
+          label: "Good, now don't relax too early—you still have three more subjects to catch up on before next month.",
+          delta: { love: -9, resp: 3, trust: -10, guard: 12 },
+          moodAfter: 'sad',
+          result: "The spark in Chloe's eyes dims slightly. She nods quietly and puts the pastry box away without opening it."
+        }
+      ],
+      lesson: "True responsibility grows when parents shift from 'manager' to 'trusted consultant'—offering a warm safety net while letting teens practice their own voice."
+    }
+  ];
+
+  /* =========================================================================
+     4. WORLD ENTITIES (Chloe, Grounded Vehicles w/ Wheel Geometry, Neighbors)
+     ========================================================================= */
+  const chloe = {
+    x: WAYPOINTS.home.x,
+    y: WAYPOINTS.home.y,
+    facing: 1,
+    walking: false,
+    walkPhase: 0,
+    visible: false
+  };
+
+  // Wheel coordinates normalized to the trimmed vehicle PNG (0..1 from left & bottom)
+  const vehicles = [
+    {
+      key: 'taxi',
+      x: 180, y: 468, dir: 1,
+      baseSpeed: 105, speed: 105,
+      w: 148, h: 82,
+      wheelSpin: 0,
+      wheels: [
+        { xNorm: 0.215, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' },
+        { xNorm: 0.818, yFromBottom: 0.165, rNorm: 0.165, rimColor: '#dfd7c5' }
+      ]
+    },
+    {
+      key: 'minibus',
+      x: 980, y: 518, dir: -1,
+      baseSpeed: 88, speed: 88,
+      w: 176, h: 102,
+      wheelSpin: 0,
+      wheels: [
+        { xNorm: 0.256, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' },
+        { xNorm: 0.768, yFromBottom: 0.142, rNorm: 0.142, rimColor: '#e2d7b8' }
+      ]
+    }
+  ];
+
+  const neighbors = [
+    {
+      id: 'mei', name: 'Auntie Mei', x: 316, y: 392, shirt: '#e68c7c', hair: '#5a463a',
+      lines: [
+        "Auntie Mei: \"Chloe looked so focused walking past today!\"",
+        "Auntie Mei: \"Fresh pineapple buns just came out of 金華冰室!\""
+      ]
+    },
+    {
+      id: 'chan', name: 'Uncle Chan', x: 890, y: 392, shirt: '#7aa595', hair: '#b8b2a8',
+      lines: [
+        "Uncle Chan: \"Teens need room to stumble—we all learned that way!\"",
+        "Uncle Chan: \"Nice evening breeze coming off the hills tonight.\""
+      ]
+    },
+    {
+      id: 'cat', name: 'Ginger Cat', x: 345, y: 584, isCat: true,
+      lines: [
+        "Ginger Cat: \"Prrrr... (Slow blink of approval)\"",
+        "Ginger Cat: \"Mrrp! (Chloe shared a quiet moment here)\""
+      ]
+    }
+  ];
+
+  const clouds = [
+    { x: 120, y: 66, s: 1.0, v: 9 },
+    { x: 470, y: 46, s: 1.25, v: 6.5 },
+    { x: 860, y: 78, s: 0.9, v: 11 },
+    { x: 1120, y: 54, s: 1.1, v: 8 }
+  ];
+
+  const stars = Array.from({ length: 34 }, (_, i) => ({
+    x: (i * 97 + 43) % 1160 + 20,
+    y: (i * 53 + 17) % 135 + 14,
+    phase: i * 0.7,
+    r: (i % 3 === 0) ? 2.4 : 1.5
+  }));
+
+  /* =========================================================================
+     5. CANVAS DRAWING HELPERS (Tight-Trimmed PNGs + Spinning Wheel Overlays)
+     ========================================================================= */
+  const canvas = document.getElementById('world');
+  const ctx = canvas.getContext('2d');
+  const pCanvas = document.getElementById('portraitCanvas');
+  const pCtx = pCanvas.getContext('2d');
+
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y);
+    c.arcTo(x + w, y, x + w, y + h, r);
+    c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r);
+    c.arcTo(x, y, x + w, y, r);
+    c.closePath();
+  }
+
+  // Draws a preloaded PNG cropped to its tight opaque bounds, anchored cleanly at bottom-center
+  function drawAnchoredPNG(key, cx, bottomY, maxW, maxH, flipX = false) {
+    const img = ASSETS[key];
+    const b = ASSET_BOUNDS[key] || { sx: 0, sy: 0, sw: img.naturalWidth, sh: img.naturalHeight };
+    const ratio = b.sw / b.sh;
+    let drawW = maxW;
+    let drawH = drawW / ratio;
+    if (drawH > maxH) {
+      drawH = maxH;
+      drawW = drawH * ratio;
+    }
+    ctx.save();
+    ctx.translate(cx, bottomY);
+    if (flipX) ctx.scale(-1, 1);
+    ctx.drawImage(img, b.sx, b.sy, b.sw, b.sh, -drawW / 2, -drawH, drawW, drawH);
+    ctx.restore();
+    return { w: drawW, h: drawH };
+  }
+
+  function getSkyPalette() {
+    switch (state.timeOfDay) {
+      case 'afternoon': return { top: '#8ed1f2', bot: '#fff2d6', hill1: '#95c5a8', hill2: '#7ab192', tint: 'rgba(255, 232, 180, 0.05)' };
+      case 'dusk':      return { top: '#7884ba', bot: '#f5b38c', hill1: '#7e7d9b', hill2: '#636884', tint: 'rgba(242, 138, 86, 0.14)' };
+      case 'evening':   return { top: '#2b3963', bot: '#566494', hill1: '#3d4a6e', hill2: '#2d3757', tint: 'rgba(28, 36, 70, 0.28)' };
+      default:          return { top: '#a7dcf2', bot: '#fff7e2', hill1: '#a2d2b5', hill2: '#84be9d', tint: 'rgba(255, 255, 255, 0)' };
+    }
+  }
+
+  function drawSkyAndHills(t) {
+    const pal = getSkyPalette();
+    const grad = ctx.createLinearGradient(0, 0, 0, 290);
+    grad.addColorStop(0, pal.top);
+    grad.addColorStop(1, pal.bot);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, 1200, 310);
+
+    if (state.timeOfDay === 'evening' || state.timeOfDay === 'dusk') {
+      const baseAlpha = state.timeOfDay === 'evening' ? 0.9 : 0.35;
+      stars.forEach(s => {
+        const a = baseAlpha * (0.45 + 0.55 * Math.sin(t * 2.4 + s.phase));
+        ctx.fillStyle = `rgba(255, 249, 214, ${a.toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    }
+
+    clouds.forEach(c => {
+      ctx.save();
+      ctx.translate(c.x, c.y);
+      ctx.scale(c.s, c.s);
+      ctx.fillStyle = state.timeOfDay === 'evening' ? 'rgba(180, 195, 235, 0.22)' : 'rgba(255, 252, 242, 0.82)';
+      ctx.beginPath();
+      ctx.arc(0, 0, 22, 0, Math.PI * 2);
+      ctx.arc(24, -6, 26, 0, Math.PI * 2);
+      ctx.arc(52, 0, 20, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+
+    ctx.fillStyle = pal.hill1;
+    ctx.beginPath();
+    ctx.moveTo(0, 310);
+    ctx.quadraticCurveTo(180, 155, 420, 240);
+    ctx.quadraticCurveTo(680, 140, 930, 225);
+    ctx.quadraticCurveTo(1090, 165, 1200, 215);
+    ctx.lineTo(1200, 310);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.fillStyle = pal.hill2;
+    ctx.beginPath();
+    ctx.moveTo(0, 310);
+    ctx.quadraticCurveTo(260, 210, 560, 260);
+    ctx.quadraticCurveTo(860, 190, 1200, 255);
+    ctx.lineTo(1200, 310);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawStreetAndGarden() {
+    ctx.fillStyle = '#e7ddc7';
+    ctx.fillRect(0, 305, 1200, 113);
+
+    ctx.strokeStyle = 'rgba(120, 102, 82, 0.18)';
+    ctx.lineWidth = 2;
+    for (let x = 0; x < 1200; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, 372);
+      ctx.lineTo(x, 418);
+      ctx.stroke();
+    }
+
+    // Yellow HK tactile paving strip
+    ctx.fillStyle = '#edd16e';
+    ctx.fillRect(0, 405, 1200, 8);
+
+    // Asphalt two-lane street
+    ctx.fillStyle = '#6f737d';
+    ctx.fillRect(0, ROAD_TOP_Y, 1200, ROAD_BOT_Y - ROAD_TOP_Y);
+
+    ctx.fillStyle = '#c9bfaa';
+    ctx.fillRect(0, ROAD_TOP_Y - 4, 1200, 6);
+    ctx.fillRect(0, ROAD_BOT_Y - 2, 1200, 7);
+
+    ctx.strokeStyle = '#f7e9c4';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([22, 18]);
+    ctx.beginPath();
+    ctx.moveTo(0, (ROAD_TOP_Y + ROAD_BOT_Y) / 2);
+    ctx.lineTo(1200, (ROAD_TOP_Y + ROAD_BOT_Y) / 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = '#f2c14e';
+    ctx.fillRect(0, ROAD_TOP_Y + 6, 535, 3);
+    ctx.fillRect(640, ROAD_TOP_Y + 6, 560, 3);
+
+    // Vertical Zebra Crossing
+    ctx.fillStyle = '#fff9ec';
+    for (let y = ROAD_TOP_Y + 10; y < ROAD_BOT_Y - 12; y += 18) {
+      roundRect(ctx, ZEBRA_X - 38, y, 76, 10, 4);
+      ctx.fill();
+    }
+
+    // Foreground Rest Garden
+    ctx.fillStyle = '#a5d490';
+    ctx.fillRect(0, ROAD_BOT_Y + 5, 1200, 700 - ROAD_BOT_Y);
+
+    ctx.fillStyle = '#e8dec8';
+    ctx.fillRect(0, ROAD_BOT_Y + 5, 1200, 44);
+
+    const flowerColors = ['#fff5d6', '#f4a498', '#ffd86e', '#c7b8ea'];
+    for (let i = 0; i < 26; i++) {
+      const fx = (i * 137 + 55) % 1140 + 30;
+      const fy = 602 + ((i * 41) % 74);
+      ctx.fillStyle = flowerColors[i % flowerColors.length];
+      ctx.beginPath();
+      ctx.arc(fx, fy, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  /* ---- Fallback 2D Storybook Buildings (Used only if a PNG is missing) ---- */
+  function drawFallbackBuilding(b) {
+    const w = b.maxW * 0.88;
+    const h = b.maxH * 0.88;
+    const x = b.x - w / 2;
+    const y = b.baseY - h;
+    ctx.save();
+    ctx.strokeStyle = '#5a4638';
+    ctx.lineWidth = 3;
+
+    if (b.key === 'tong_lau') {
+      roundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = '#d7eadf'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f5ead6';
+      ctx.fillRect(x + 4, b.baseY - 76, w - 8, 74);
+      for (let r = 0; r < 2; r++) {
+        for (let c = 0; c < 2; c++) {
+          const wx = x + 20 + c * 78;
+          const wy = y + 34 + r * 72;
+          roundRect(ctx, wx, wy, 60, 46, 6);
+          ctx.fillStyle = state.timeOfDay === 'evening' ? '#ffe194' : '#b7d9e3';
+          ctx.fill(); ctx.stroke();
+        }
+      }
+      roundRect(ctx, b.x - 26, b.baseY - 60, 52, 60, 6);
+      ctx.fillStyle = '#c97865'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'cafe') {
+      roundRect(ctx, x, y, w, h, 14);
+      ctx.fillStyle = '#eef2e1'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, b.x - 74, y + 16, 148, 34, 8);
+      ctx.fillStyle = '#4e8a71'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff9ec';
+      ctx.font = 'bold 16px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('金華冰室 CAFE', b.x, y + 39);
+      for (let i = 0; i < 8; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#e37762' : '#fff9ec';
+        ctx.fillRect(x + 6 + i * ((w - 12) / 8), y + 60, (w - 12) / 8, 24);
+      }
+      roundRect(ctx, x + 18, y + 96, w - 36, h - 100, 8);
+      ctx.fillStyle = '#fce5b6'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'store_24h') {
+      roundRect(ctx, x, y, w, h, 16);
+      ctx.fillStyle = '#f8f2e4'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f2a452'; ctx.fillRect(x + 4, y + 14, w - 8, 12);
+      ctx.fillStyle = '#e36f5b'; ctx.fillRect(x + 4, y + 26, w - 8, 12);
+      ctx.fillStyle = '#6fb08f'; ctx.fillRect(x + 4, y + 38, w - 8, 12);
+      roundRect(ctx, b.x - 36, y + 12, 72, 36, 10);
+      ctx.fillStyle = '#fff9ec'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e36f5b';
+      ctx.font = '900 20px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('24H', b.x, y + 37);
+      roundRect(ctx, x + 20, y + 66, w - 40, h - 70, 8);
+      ctx.fillStyle = '#d7eef5'; ctx.fill(); ctx.stroke();
+    } else if (b.key === 'mtr_exit') {
+      roundRect(ctx, x, y, w, h, 18);
+      ctx.fillStyle = '#d4746a'; ctx.fill(); ctx.stroke();
+      roundRect(ctx, x + 16, y + 20, w - 32, 34, 8);
+      ctx.fillStyle = '#2d445c'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 15px sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('MTR 旺角 Exit B', b.x, y + 43);
+      roundRect(ctx, x + 28, y + 64, w - 56, h - 66, 8);
+      ctx.fillStyle = '#f7e4bc'; ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawBuildings() {
+    BUILDINGS.forEach(b => {
+      ctx.fillStyle = 'rgba(74, 55, 40, 0.14)';
+      ctx.beginPath();
+      ctx.ellipse(b.x, b.baseY + 2, b.maxW * 0.44, 10, 0, 0, Math.PI * 2);
+      ctx.fill();
+
+      if (ASSETS[b.key]) {
+        drawAnchoredPNG(b.key, b.x, b.baseY, b.maxW, b.maxH);
+      } else {
+        drawFallbackBuilding(b);
+      }
+
+      if (b.key === 'tong_lau' && (state.timeOfDay === 'dusk' || state.timeOfDay === 'evening')) {
+        ctx.save();
+        const g = ctx.createRadialGradient(b.x - 36, b.baseY - 185, 8, b.x - 36, b.baseY - 185, 70);
+        g.addColorStop(0, 'rgba(255, 224, 130, 0.45)');
+        g.addColorStop(1, 'rgba(255, 224, 130, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(b.x - 36, b.baseY - 185, 70, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+  }
+
+  function drawParkBanyan() {
+    const cx = 315;
+    const baseY = 672;
+    ctx.fillStyle = 'rgba(74, 55, 40, 0.14)';
+    ctx.beginPath();
+    ctx.ellipse(cx, baseY - 6, 132, 14, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (ASSETS.park_banyan) {
+      drawAnchoredPNG('park_banyan', cx, baseY, 325, 225);
+    } else {
+      ctx.save();
+      ctx.strokeStyle = '#5a4638';
+      ctx.lineWidth = 3;
+      ctx.fillStyle = '#8b6a4e';
+      roundRect(ctx, cx - 72, baseY - 108, 34, 90, 12); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#6da86d';
+      ctx.beginPath();
+      ctx.arc(cx - 56, baseY - 135, 62, 0, Math.PI * 2);
+      ctx.arc(cx - 104, baseY - 112, 42, 0, Math.PI * 2);
+      ctx.arc(cx - 4, baseY - 118, 46, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4f8567';
+      roundRect(ctx, cx - 8, baseY - 56, 102, 28, 6); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#eba152';
+      ctx.beginPath();
+      ctx.ellipse(cx + 42, baseY - 52, 18, 11, 0, 0, Math.PI * 2);
+      ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#e87a38';
+      roundRect(ctx, cx + 108, baseY - 58, 30, 44, 10); ctx.fill(); ctx.stroke();
+      ctx.restore();
+    }
+  }
+
+  // Draws a subtle storybook spinning wheel overlay synced to vehicle speed
+  function drawSpinningWheelOverlay(cx, cy, r, spinAngle, rimColor, solidMode = false) {
+    ctx.save();
+    ctx.translate(cx, cy);
+
+    if (solidMode) {
+      ctx.fillStyle = '#3f3936';
+      ctx.strokeStyle = '#2c2623';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, r, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = rimColor;
+      ctx.beginPath();
+      ctx.arc(0, 0, r * 0.58, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Rotating rim & subtle tire tread markers
+    ctx.save();
+    ctx.rotate(spinAngle);
+
+    // Subtle rotating rubber tread notches
+    ctx.strokeStyle = solidMode ? 'rgba(255, 248, 232, 0.22)' : 'rgba(42, 34, 28, 0.34)';
+    ctx.lineWidth = Math.max(1.2, r * 0.12);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * r * 0.68, Math.sin(a) * r * 0.68);
+      ctx.lineTo(Math.cos(a) * r * 0.90, Math.sin(a) * r * 0.90);
+      ctx.stroke();
+    }
+
+    // Subtle hubcap ring + 5 spokes / lug dots so rolling is clearly visible
+    const hubR = r * 0.56;
+    if (!solidMode) {
+      ctx.fillStyle = rimColor;
+      ctx.globalAlpha = 0.42;
+      ctx.beginPath();
+      ctx.arc(0, 0, hubR, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+
+    ctx.strokeStyle = 'rgba(74, 55, 40, 0.58)';
+    ctx.lineWidth = Math.max(1.1, r * 0.09);
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * hubR * 0.28, Math.sin(a) * hubR * 0.28);
+      ctx.lineTo(Math.cos(a) * hubR * 0.88, Math.sin(a) * hubR * 0.88);
+      ctx.stroke();
+    }
+
+    // Center hub cap dot
+    ctx.fillStyle = 'rgba(74, 55, 40, 0.65)';
+    ctx.beginPath();
+    ctx.arc(0, 0, Math.max(1.8, r * 0.18), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    // Stationary top highlight arc (light stays on top while wheel spins)
+    ctx.strokeStyle = 'rgba(255, 252, 240, 0.42)';
+    ctx.lineWidth = Math.max(1, r * 0.08);
+    ctx.beginPath();
+    ctx.arc(0, 0, r * 0.52, -Math.PI * 0.82, -Math.PI * 0.25);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  function drawVehicle(v) {
+    const hasPNG = Boolean(ASSETS[v.key]);
+    let drawW = v.w;
+    let drawH = v.h;
+
+    if (hasPNG) {
+      const b = ASSET_BOUNDS[v.key];
+      const ratio = b.sw / b.sh;
+      drawW = v.w;
+      drawH = drawW / ratio;
+      if (drawH > v.h) {
+        drawH = v.h;
+        drawW = drawH * ratio;
+      }
+    }
+
+    // 1. Grounded chassis shadow + darker tire contact patches right on the asphalt
+    ctx.save();
+    ctx.translate(v.x, v.y);
+    if (v.dir < 0) ctx.scale(-1, 1);
+
+    // Soft under-chassis shadow
+    ctx.fillStyle = 'rgba(36, 34, 42, 0.20)';
+    ctx.beginPath();
+    ctx.ellipse(0, 0, drawW * 0.45, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Tight dark contact shadows directly beneath each tire
+    ctx.fillStyle = 'rgba(28, 26, 32, 0.36)';
+    v.wheels.forEach(w => {
+      const wx = -drawW / 2 + w.xNorm * drawW;
+      const wr = w.rNorm * drawH;
+      ctx.beginPath();
+      ctx.ellipse(wx, 0.5, wr * 1.05, 3.2, 0, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.restore();
+
+    // 2. Vehicle body (strictly grounded at v.y — zero floating bounce)
+    if (hasPNG) {
+      drawAnchoredPNG(v.key, v.x, v.y, v.w, v.h, v.dir < 0);
+
+      // 3. Speed-synced spinning wheel overlays aligned to each PNG tire
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      if (v.dir < 0) ctx.scale(-1, 1);
+      v.wheels.forEach(w => {
+        const wx = -drawW / 2 + w.xNorm * drawW;
+        const wy = -w.yFromBottom * drawH;
+        const wr = w.rNorm * drawH;
+        drawSpinningWheelOverlay(wx, wy, wr, v.wheelSpin, w.rimColor, false);
+      });
+      ctx.restore();
+    } else {
+      // Fallback storybook vehicle with grounded spinning wheels
+      ctx.save();
+      ctx.translate(v.x, v.y);
+      if (v.dir < 0) ctx.scale(-1, 1);
+      ctx.strokeStyle = '#4a3728';
+      ctx.lineWidth = 3;
+      if (v.key === 'taxi') {
+        roundRect(ctx, -60, -44, 120, 34, 12);
+        ctx.fillStyle = '#df5b4c'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -36, -64, 68, 26, 10);
+        ctx.fillStyle = '#e8e5dc'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -14, -74, 28, 12, 4);
+        ctx.fillStyle = '#fff9ec'; ctx.fill(); ctx.stroke();
+        drawSpinningWheelOverlay(-36, -12, 12, v.wheelSpin, '#dfd7c5', true);
+        drawSpinningWheelOverlay(38, -12, 12, v.wheelSpin, '#dfd7c5', true);
+      } else {
+        roundRect(ctx, -74, -72, 148, 60, 14);
+        ctx.fillStyle = '#f5e7c1'; ctx.fill(); ctx.stroke();
+        roundRect(ctx, -74, -72, 148, 22, 12);
+        ctx.fillStyle = '#4c9c70'; ctx.fill(); ctx.stroke();
+        drawSpinningWheelOverlay(-42, -13, 13, v.wheelSpin, '#e2d7b8', true);
+        drawSpinningWheelOverlay(46, -13, 13, v.wheelSpin, '#e2d7b8', true);
+      }
+      ctx.restore();
+    }
+
+    // 4. Soft headlight cone at dusk / evening
+    if (state.timeOfDay === 'dusk' || state.timeOfDay === 'evening') {
+      ctx.save();
+      ctx.translate(v.x + v.dir * (drawW * 0.48), v.y - drawH * 0.34);
+      const grad = ctx.createLinearGradient(0, 0, v.dir * 95, 0);
+      grad.addColorStop(0, 'rgba(255, 240, 175, 0.42)');
+      grad.addColorStop(1, 'rgba(255, 240, 175, 0)');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.moveTo(0, -6);
+      ctx.lineTo(v.dir * 95, -24);
+      ctx.lineTo(v.dir * 95, 24);
+      ctx.lineTo(0, 6);
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawNeighbor(n, t) {
+    if (n.isCat) return;
+    const bob = Math.sin(t * 2.4 + n.x) * 1.4;
+    ctx.save();
+    ctx.translate(n.x, n.y);
+    ctx.fillStyle = 'rgba(74, 55, 40, 0.18)';
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 15, 5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.translate(0, bob);
+    ctx.strokeStyle = '#4a3728';
+    ctx.lineWidth = 2.5;
+    roundRect(ctx, -12, -32, 24, 24, 9);
+    ctx.fillStyle = n.shirt; ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#fde2c8';
+    ctx.beginPath(); ctx.arc(0, -44, 15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = n.hair;
+    ctx.beginPath(); ctx.arc(0, -47, 15, Math.PI, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#4a3728';
+    ctx.beginPath(); ctx.arc(-5, -43, 2, 0, Math.PI * 2); ctx.arc(5, -43, 2, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function drawChloeSprite(t) {
+    if (!chloe.visible) return;
+    const bob = chloe.walking ? Math.abs(Math.sin(chloe.walkPhase)) * -5 : Math.sin(t * 3) * 1.2;
+    const tilt = chloe.walking ? Math.sin(chloe.walkPhase) * 0.045 : 0;
+
+    ctx.fillStyle = 'rgba(74, 55, 40, 0.22)';
+    ctx.beginPath();
+    ctx.ellipse(chloe.x, chloe.y + 2, 18, 5.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    if (ASSETS.chloe) {
+      ctx.save();
+      ctx.translate(chloe.x, chloe.y + bob);
+      ctx.rotate(tilt);
+      drawAnchoredPNG('chloe', 0, 1, 78, 98, chloe.facing < 0);
+      ctx.restore();
+    } else {
+      ctx.save();
+      ctx.translate(chloe.x, chloe.y + bob);
+      ctx.rotate(tilt);
+      ctx.strokeStyle = '#4a3728';
+      ctx.lineWidth = 2.6;
+      roundRect(ctx, -14, -40, 28, 30, 10);
+      ctx.fillStyle = '#f6ecd6'; ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#4d658a';
+      ctx.beginPath(); ctx.moveTo(-12, -39); ctx.lineTo(0, -28); ctx.lineTo(12, -39); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#fde2c8';
+      ctx.beginPath(); ctx.arc(0, -56, 19, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#5e4538';
+      ctx.beginPath(); ctx.arc(0, -60, 20, Math.PI * 0.92, Math.PI * 2.08); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = '#f2c96b';
+      ctx.fillRect(8, -66, 8, 4);
+      ctx.fillStyle = '#4a3728';
+      ctx.beginPath(); ctx.arc(-6, -54, 2.3, 0, Math.PI * 2); ctx.arc(6, -54, 2.3, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawThoughtBubble(x, y, text, isNeighbor = false) {
+    ctx.save();
+    ctx.font = '700 13.5px "Nunito", "Segoe UI", sans-serif';
+    const maxWidth = 280;
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    for (const w of words) {
+      const test = line ? `${line} ${w}` : w;
+      if (ctx.measureText(test).width > maxWidth) {
+        lines.push(line);
+        line = w;
+      } else {
+        line = test;
+      }
+    }
+    if (line) lines.push(line);
+
+    const padX = 16;
+    const padY = 12;
+    const lineH = 19;
+    const boxW = Math.min(maxWidth, Math.max(...lines.map(l => ctx.measureText(l).width))) + padX * 2;
+    const boxH = lines.length * lineH + padY * 2;
+
+    const bx = clamp(x - boxW / 2, 18, 1200 - boxW - 18);
+    const by = Math.max(82, y - boxH - 22);
+
+    ctx.fillStyle = isNeighbor ? '#fffdf6' : '#fff9ec';
+    ctx.strokeStyle = isNeighbor ? '#e0cfa9' : '#7ec4a8';
+    ctx.lineWidth = 3;
+
+    if (!isNeighbor) {
+      ctx.beginPath(); ctx.arc(x, by + boxH + 14, 4.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x, by + boxH + 5, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+
+    ctx.shadowColor = 'rgba(74, 55, 40, 0.16)';
+    ctx.shadowBlur = 14;
+    ctx.shadowOffsetY = 6;
+    roundRect(ctx, bx, by, boxW, boxH, 20);
+    ctx.fill();
+    ctx.shadowColor = 'transparent';
+    ctx.stroke();
+
+    ctx.fillStyle = '#4a3728';
+    ctx.textAlign = 'left';
+    lines.forEach((l, i) => {
+      ctx.fillText(l, bx + padX, by + padY + 14 + i * lineH);
+    });
+    ctx.restore();
+  }
+
+  /* ---- Animated Galgame Portrait (Crops chloe.png + Mood Overlays) ---- */
+  function drawPortrait(t) {
+    pCtx.clearRect(0, 0, pCanvas.width, pCanvas.height);
+
+    const bgMap = {
+      warm: '#fff1dc', calm: '#e6f5ee', neutral: '#f6efe0',
+      stressed: '#f5e8ef', guarded: '#e5e7f5', sad: '#e2ecf5', tired: '#ebe6f0'
+    };
+    pCtx.fillStyle = bgMap[state.chloeMood] || '#f6efe0';
+    pCtx.fillRect(0, 0, pCanvas.width, pCanvas.height);
+
+    const breathe = Math.sin(t * 2.5) * 2.2;
+
+    if (ASSETS.chloe) {
+      const img = ASSETS.chloe;
+      const sx = img.naturalWidth * 0.06;
+      const sy = img.naturalHeight * 0.02;
+      const sw = img.naturalWidth * 0.88;
+      const sh = img.naturalHeight * 0.62;
+      const scale = Math.min(pCanvas.width / sw, pCanvas.height / sh) * 1.04;
+      const dw = sw * scale;
+      const dh = sh * scale;
+      pCtx.drawImage(img, sx, sy, sw, sh, (pCanvas.width - dw) / 2, 10 + breathe, dw, dh);
+    } else {
+      pCtx.save();
+      pCtx.translate(80, 96 + breathe);
+      pCtx.strokeStyle = '#4a3728';
+      pCtx.lineWidth = 3;
+      pCtx.fillStyle = '#f6ecd6';
+      roundRect(pCtx, -40, 22, 80, 62, 22); pCtx.fill(); pCtx.stroke();
+      pCtx.fillStyle = '#fde2c8';
+      pCtx.beginPath(); pCtx.arc(0, -10, 44, 0, Math.PI * 2); pCtx.fill(); pCtx.stroke();
+      pCtx.fillStyle = '#5e4538';
+      pCtx.beginPath(); pCtx.arc(0, -18, 46, Math.PI * 0.9, Math.PI * 2.1); pCtx.fill(); pCtx.stroke();
+      pCtx.fillStyle = '#4a3728';
+      pCtx.beginPath(); pCtx.arc(-15, -8, 4.5, 0, Math.PI * 2); pCtx.arc(15, -8, 4.5, 0, Math.PI * 2); pCtx.fill();
+      pCtx.restore();
+    }
+
+    pCtx.save();
+    pCtx.font = '22px sans-serif';
+    const floatY = Math.sin(t * 4) * 3;
+    if (state.chloeMood === 'warm') pCtx.fillText('✨', 124, 34 + floatY);
+    else if (state.chloeMood === 'stressed' || state.chloeMood === 'tired') pCtx.fillText('💧', 126, 36 + floatY);
+    else if (state.chloeMood === 'guarded') pCtx.fillText('💢', 124, 34 + floatY);
+    else if (state.chloeMood === 'sad') pCtx.fillText('☁️', 122, 34 + floatY);
+    else if (state.chloeMood === 'calm') pCtx.fillText('🌿', 124, 34 + floatY);
+    pCtx.restore();
+  }
+
+  /* =========================================================================
+     6. UI & GAMEPLAY FLOW ENGINE
+     ========================================================================= */
+  const el = {
+    hudDay: document.getElementById('hudDay'),
+    hudPhase: document.getElementById('hudPhase'),
+    hudSub: document.getElementById('hudSub'),
+    valLove: document.getElementById('valLove'), barLove: document.getElementById('barLove'),
+    valResp: document.getElementById('valResp'), barResp: document.getElementById('barResp'),
+    valTrust: document.getElementById('valTrust'), barTrust: document.getElementById('barTrust'),
+    valGuard: document.getElementById('valGuard'), barGuard: document.getElementById('barGuard'),
+    empathyBanner: document.getElementById('empathyBanner'),
+    dialogueWrap: document.getElementById('dialogueWrap'),
+    speakerName: document.getElementById('speakerName'),
+    dialogueContext: document.getElementById('dialogueContext'),
+    dialogueText: document.getElementById('dialogueText'),
+    choicesList: document.getElementById('choicesList'),
+    moodChip: document.getElementById('moodChip'),
+    modalBackdrop: document.getElementById('modalBackdrop'),
+    journalCard: document.getElementById('journalCard'),
+    toastLayer: document.getElementById('toastLayer')
+  };
+
+  function updateHUD() {
+    el.valLove.textContent = state.stats.love;   el.barLove.style.width = `${state.stats.love}%`;
+    el.valResp.textContent = state.stats.resp;   el.barResp.style.width = `${state.stats.resp}%`;
+    el.valTrust.textContent = state.stats.trust; el.barTrust.style.width = `${state.stats.trust}%`;
+    el.valGuard.textContent = state.stats.guard; el.barGuard.style.width = `${state.stats.guard}%`;
+    el.moodChip.textContent = state.chloeMood.charAt(0).toUpperCase() + state.chloeMood.slice(1);
+  }
+
+  function applyDelta(delta) {
+    const names = { love: 'Love', resp: 'Responsibility', trust: 'Trust', guard: 'Guard' };
+    Object.entries(delta).forEach(([k, v]) => {
+      if (!v) return;
+      state.stats[k] = clamp(state.stats[k] + v, 0, 100);
+      const toast = document.createElement('div');
+      toast.className = 'stat-toast';
+      toast.textContent = `${names[k]} ${v > 0 ? '+' : ''}${v}`;
+      el.toastLayer.appendChild(toast);
+      setTimeout(() => toast.remove(), 2200);
+    });
+    updateHUD();
+  }
+
+  let typeTimer = null;
+  function showDialogue({ speaker, context, text, mood, choices }) {
+    clearInterval(typeTimer);
+    state.chloeMood = mood || 'neutral';
+    updateHUD();
+
+    el.speakerName.textContent = speaker;
+    el.dialogueContext.textContent = context;
+    el.dialogueText.textContent = '';
+    el.choicesList.innerHTML = '';
+    el.dialogueWrap.classList.add('active');
+
+    let idx = 0;
+    typeTimer = setInterval(() => {
+      idx += 2;
+      el.dialogueText.textContent = text.slice(0, idx);
+      if (idx >= text.length) clearInterval(typeTimer);
+    }, 16);
+
+    choices.forEach(c => {
+      const btn = document.createElement('button');
+      btn.className = 'choice-btn';
+      btn.innerHTML = `<span class="choice-tag ${c.tagClass}">${c.tag}</span><span>${c.label}</span>`;
+      btn.onclick = () => {
+        clearInterval(typeTimer);
+        if (c.style === 'warm' || c.style === 'repair') Sound.chimeWarm();
+        else if (c.style === 'lecture') Sound.chimeTense();
+        else Sound.chimeSoft();
+        c.onPick();
+      };
+      el.choicesList.appendChild(btn);
+    });
+  }
+
+  function hideDialogue() {
+    el.dialogueWrap.classList.remove('active');
+  }
+
+  function wait(ms) {
+    return new Promise(resolve => setTimeout(resolve, ms / state.speedMult));
+  }
+
+  function walkChloePath(stopNames) {
+    return new Promise(resolve => {
+      let i = 0;
+      chloe.walking = true;
+
+      function step() {
+        if (i >= stopNames.length) {
+          chloe.walking = false;
+          resolve();
+          return;
+        }
+        const target = WAYPOINTS[stopNames[i]];
+        const dx = target.x - chloe.x;
+        const dy = target.y - chloe.y;
+        const dist = Math.hypot(dx, dy);
+        const speed = 2.6 * state.speedMult;
+
+        if (Math.abs(dx) > 1) chloe.facing = dx > 0 ? 1 : -1;
+
+        if (dist <= speed + 1) {
+          chloe.x = target.x;
+          chloe.y = target.y;
+          i++;
+        } else {
+          chloe.x += (dx / dist) * speed;
+          chloe.y += (dy / dist) * speed;
+          chloe.walkPhase += 0.22 * state.speedMult;
+        }
+        requestAnimationFrame(step);
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  function startDay(dayIdx) {
+    state.dayIndex = dayIdx;
+    state.dayStartStats = { ...state.stats };
+    state.phase = 'morning';
+    state.timeOfDay = 'morning';
+    chloe.visible = false;
+    chloe.x = WAYPOINTS.home.x;
+    chloe.y = WAYPOINTS.home.y;
+
+    const d = DAYS[dayIdx];
+    el.hudDay.textContent = `DAY ${d.day}`;
+    el.hudPhase.textContent = `Morning: ${d.title}`;
+    el.hudSub.textContent = 'Home Conversation • Choose how to communicate';
+    el.modalBackdrop.classList.remove('active');
+    el.empathyBanner.classList.remove('visible');
+
+    showDialogue({
+      speaker: 'Chloe (凱琳)',
+      context: d.morningContext,
+      text: d.morningText,
+      mood: d.morningMood,
+      choices: d.morningChoices.map(c => ({
+        ...c,
+        onPick: () => {
+          state.morningStyle = c.style;
+          state.chloeMood = c.moodAfter;
+          applyDelta(c.delta);
+          hideDialogue();
+          runTownRoam(d);
+        }
+      }))
+    });
+  }
+
+  async function runTownRoam(dayData) {
+    state.phase = 'roam';
+    chloe.visible = true;
+    el.hudPhase.textContent = 'Full Empathy Window';
+    el.hudSub.textContent = 'Watch how your morning words echo in town • Click neighbors!';
+    el.empathyBanner.classList.add('visible');
+
+    const capturedThoughts = [];
+
+    for (const stop of dayData.roamStops) {
+      state.timeOfDay = stop.time;
+      await walkChloePath(stop.to);
+      state.chloeMood = stop.mood[state.morningStyle] || 'neutral';
+      const thought = stop.thought[state.morningStyle];
+      capturedThoughts.push(thought);
+      state.activeThought = thought;
+      Sound.pop();
+      await wait(3600);
+      state.activeThought = '';
+      await wait(350);
+    }
+
+    chloe.visible = false;
+    el.empathyBanner.classList.remove('visible');
+    startEvening(dayData, capturedThoughts);
+  }
+
+  function startEvening(dayData, capturedThoughts) {
+    state.phase = 'evening';
+    state.timeOfDay = 'evening';
+    el.hudPhase.textContent = 'Evening Check-In';
+    el.hudSub.textContent = 'Remember what you saw in town—respond to her heart, not just the surface';
+
+    const choices = dayData.eveningChoices(state.morningStyle);
+    showDialogue({
+      speaker: 'Chloe (凱琳)',
+      context: dayData.eveningContext,
+      text: dayData.eveningText,
+      mood: dayData.eveningMood,
+      choices: choices.map(c => ({
+        ...c,
+        onPick: () => {
+          state.chloeMood = c.moodAfter;
+          applyDelta(c.delta);
+          hideDialogue();
+          state.history.push({
+            day: dayData.day,
+            morningStyle: state.morningStyle,
+            eveningStyle: c.style
+          });
+          showEveningJournal(dayData, capturedThoughts[0], c.result);
+        }
+      }))
+    });
+  }
+
+  function showEveningJournal(dayData, keyThought, eveningResult) {
+    state.phase = 'journal';
+    const dLove = state.stats.love - state.dayStartStats.love;
+    const dResp = state.stats.resp - state.dayStartStats.resp;
+    const dTrust = state.stats.trust - state.dayStartStats.trust;
+    const dGuard = state.stats.guard - state.dayStartStats.guard;
+    const fmt = v => `${v >= 0 ? '+' : ''}${v}`;
+
+    const isLastDay = state.dayIndex >= DAYS.length - 1;
+    el.journalCard.innerHTML = `
+      <h2 class="journal-title">Day ${dayData.day} Reflection — ${dayData.title}</h2>
+      <p class="journal-sub">How your words at home shaped Chloe's inner voice today</p>
+      <div class="journal-block">
+        <strong>Echo Heard in Town</strong>
+        "${keyThought}"
+      </div>
+      <div class="journal-block">
+        <strong>Evening Turning Point</strong>
+        ${eveningResult}
+      </div>
+      <div class="journal-block">
+        <strong>Parenting Takeaway</strong>
+        ${dayData.lesson}
+      </div>
+      <div class="delta-row">
+        <span class="delta-pill">Love ${fmt(dLove)}</span>
+        <span class="delta-pill">Responsibility ${fmt(dResp)}</span>
+        <span class="delta-pill">Trust ${fmt(dTrust)}</span>
+        <span class="delta-pill">Guard ${fmt(dGuard)}</span>
+      </div>
+      <button class="btn-primary" id="nextStepBtn">
+        ${isLastDay ? 'View Parenting Communication Profile →' : `Continue to Day ${dayData.day + 1} →`}
+      </button>
+    `;
+    el.modalBackdrop.classList.add('active');
+    document.getElementById('nextStepBtn').onclick = () => {
+      Sound.chimeWarm();
+      if (isLastDay) showFinalProfile();
+      else startDay(state.dayIndex + 1);
+    };
+  }
+
+  function showFinalProfile() {
+    state.phase = 'ending';
+    const { love, resp, trust, guard } = state.stats;
+    let profileTitle = 'Steady Harbor Parent';
+    let profileDesc = 'You balanced warmth with clear, respectful boundaries. Chloe feels unconditionally loved while building real ownership over her schedule, emotions, and friendships.';
+
+    if (love >= 65 && resp < 45) {
+      profileTitle = 'Protective Shelter Parent';
+      profileDesc = 'Chloe deeply feels your love, yet stepping in to rescue her from stress made it harder for her to build independent confidence. Next time, try coaching her choices from the sidelines.';
+    } else if (guard >= 55 || trust < 42) {
+      profileTitle = 'High-Pressure Coach';
+      profileDesc = 'Your high standards pushed short-term compliance, but lectures and comparisons raised Chloe\'s emotional guard. Practicing warm curiosity and genuine repair can quickly rebuild trust.';
+    } else if (love >= 68 && resp >= 62 && trust >= 65) {
+      profileTitle = 'Warm Lighthouse Parent';
+      profileDesc = 'Remarkable balance! By honoring the vulnerable teenager beneath her prickly exterior—and apologizing when mornings got tense—you helped Chloe grow both responsible and deeply secure.';
+    }
+
+    el.journalCard.innerHTML = `
+      <h2 class="journal-title">Your Communication Profile</h2>
+      <p class="journal-sub">3-Day Homebound HK Summary</p>
+      <div class="journal-block">
+        <strong>${profileTitle}</strong>
+        ${profileDesc}
+      </div>
+      <div class="delta-row">
+        <span class="delta-pill">❤️ Sense of Love: ${love}/100</span>
+        <span class="delta-pill">🧭 Responsibility: ${resp}/100</span>
+        <span class="delta-pill">🤝 Trust: ${trust}/100</span>
+        <span class="delta-pill">🛡️ Emotional Guard: ${guard}/100</span>
+      </div>
+      <button class="btn-primary" id="replayBtn">Play Again & Try Different Choices</button>
+    `;
+    document.getElementById('replayBtn').onclick = () => {
+      state.stats = { love: 50, resp: 45, trust: 50, guard: 35 };
+      state.history = [];
+      updateHUD();
+      Sound.chimeWarm();
+      startDay(0);
+    };
+  }
+
+  /* =========================================================================
+     7. INTERACTIVE CONTROLS & MAIN ANIMATION LOOP
+     ========================================================================= */
+  document.getElementById('muteBtn').onclick = (e) => {
+    Sound.muted = !Sound.muted;
+    e.currentTarget.textContent = Sound.muted ? '🔇' : '🔊';
+  };
+
+  document.getElementById('speedBtn').onclick = (e) => {
+    state.speedMult = state.speedMult === 1 ? 2 : 1;
+    e.currentTarget.textContent = `${state.speedMult}x Speed`;
+  };
+
+  canvas.addEventListener('click', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * (canvas.width / rect.width);
+    const my = (e.clientY - rect.top) * (canvas.height / rect.height);
+
+    for (const n of neighbors) {
+      const hitR = n.isCat ? 48 : 34;
+      const cy = n.isCat ? n.y : n.y - 26;
+      if (Math.hypot(mx - n.x, my - cy) <= hitR) {
+        const line = n.lines[Math.floor(Math.random() * n.lines.length)];
+        state.neighborBubble = { x: n.x, y: n.y - 46, text: line, timer: 3.4 };
+        Sound.pop();
+        return;
+      }
+    }
+  });
+
+  let lastTime = performance.now();
+  function animate(now) {
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+    const t = now / 1000;
+
+    clouds.forEach(c => {
+      c.x += c.v * dt;
+      if (c.x > 1280) c.x = -110;
+    });
+
+    // Move vehicles smoothly & sync wheel spin directly to linear distance traveled
+    const chloeCrossing = chloe.visible && Math.abs(chloe.x - ZEBRA_X) < 55 && chloe.y > ROAD_TOP_Y - 26 && chloe.y < ROAD_BOT_Y + 34;
+    vehicles.forEach(v => {
+      const approachingZebra = chloeCrossing && (
+        (v.dir > 0 && v.x < ZEBRA_X - 60 && v.x > ZEBRA_X - 180) ||
+        (v.dir < 0 && v.x > ZEBRA_X + 60 && v.x < ZEBRA_X + 180)
+      );
+      const targetSpeed = approachingZebra ? 0 : v.baseSpeed;
+      v.speed += (targetSpeed - v.speed) * Math.min(1, dt * 6);
+      if (Math.abs(v.speed) < 0.25 && targetSpeed === 0) v.speed = 0;
+
+      const stepPx = v.speed * dt;
+      v.x += v.dir * stepPx;
+
+      // Exact rolling math: arc length / wheel radius in pixels
+      const wheelRadiusPx = Math.max(8, v.wheels[0].rNorm * v.h);
+      v.wheelSpin = (v.wheelSpin + stepPx / wheelRadiusPx) % (Math.PI * 2);
+
+      if (v.dir > 0 && v.x > 1340) v.x = -140;
+      if (v.dir < 0 && v.x < -150) v.x = 1350;
+    });
+
+    if (state.neighborBubble) {
+      state.neighborBubble.timer -= dt;
+      if (state.neighborBubble.timer <= 0) state.neighborBubble = null;
+    }
+
+    // --- Render Layers (Strict Straight-On 2D Painter Order) ---
+    ctx.clearRect(0, 0, 1200, 700);
+    drawSkyAndHills(t);
+    drawStreetAndGarden();
+    drawBuildings();
+
+    const drawables = [];
+    neighbors.forEach(n => drawables.push({ y: n.y, draw: () => drawNeighbor(n, t) }));
+    vehicles.forEach(v => drawables.push({ y: v.y, draw: () => drawVehicle(v) }));
+    if (chloe.visible) drawables.push({ y: chloe.y, draw: () => drawChloeSprite(t) });
+    drawables.push({ y: 660, draw: () => drawParkBanyan() });
+
+    drawables.sort((a, b) => a.y - b.y);
+    drawables.forEach(item => item.draw());
+
+    const pal = getSkyPalette();
+    if (pal.tint) {
+      ctx.fillStyle = pal.tint;
+      ctx.fillRect(0, 0, 1200, 700);
+    }
+
+    if (state.neighborBubble) {
+      drawThoughtBubble(state.neighborBubble.x, state.neighborBubble.y, state.neighborBubble.text, true);
+    }
+    if (state.activeThought && chloe.visible) {
+      drawThoughtBubble(chloe.x, chloe.y - 98, state.activeThought, false);
+    }
+
+    if (el.dialogueWrap.classList.contains('active')) {
+      drawPortrait(t);
+    }
+
+    requestAnimationFrame(animate);
+  }
+
+  /* =========================================================================
+     8. BOOT & AUTOMATIC PRELOAD
+     ========================================================================= */
+  const loaderOverlay = document.getElementById('loaderOverlay');
+  const loaderFill = document.getElementById('loaderFill');
+  const loaderStatus = document.getElementById('loaderStatus');
+
+  updateHUD();
+  requestAnimationFrame(animate);
+
+  preloadAssets((done, total, key, ok) => {
+    loaderFill.style.width = `${Math.round((done / total) * 100)}%`;
+    loaderStatus.textContent = ok
+      ? `Loaded ${key}.png (${done}/${total})`
+      : `Using built-in fallback for ${key} (${done}/${total})`;
+  }).then(() => {
+    setTimeout(() => {
+      loaderOverlay.classList.add('hidden');
+      startDay(0);
+    }, 350);
+  });
+})();
+</script>
+</body>
+</html>
